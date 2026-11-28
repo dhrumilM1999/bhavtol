@@ -254,6 +254,29 @@ details.card summary { cursor: pointer; font-weight: 700; }
 .about li b { color: var(--fg); font-weight: 600; }
 .noscript { background: var(--surface); border-radius: 14px; padding: 14px; font-weight: 600; }
 
+
+/* guided tour */
+header > div { min-width: 0; }
+.help { margin-left: auto; }
+.tour { position: fixed; inset: 0; z-index: 200; }
+.t-back { position: fixed; inset: 0; background: rgba(6, 18, 14, 0.72); }
+.t-spot { position: fixed; border-radius: 16px; pointer-events: none; box-shadow: 0 0 0 2px #F1D88C, 0 0 0 100vmax rgba(6, 18, 14, 0.72); }
+.t-card { position: fixed; background: var(--surface); color: var(--fg); border-radius: 18px; padding: 16px; width: min(360px, calc(100vw - 24px)); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4); }
+.t-step { font-size: 0.72rem; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; }
+.t-title { font-size: 1.05rem; font-weight: 700; margin: 2px 0 6px; }
+.t-body { margin: 0 0 14px; font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+.t-body b { color: var(--fg); font-weight: 600; }
+.t-actions { display: flex; align-items: center; gap: 8px; }
+.t-sp { flex: 1; }
+.t-skip { font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--muted); background: transparent; border: 0; padding: 8px 4px; cursor: pointer; }
+.t-btn { font: inherit; font-size: 0.88rem; font-weight: 700; border-radius: 12px; border: 0; padding: 10px 16px; cursor: pointer; background: var(--surface-2); color: var(--fg); }
+.t-btn.pri { background: var(--accent); color: var(--accent-fg); }
+.t-dots { display: flex; gap: 4px; margin-bottom: 14px; }
+.t-dots i { height: 4px; flex: 1; border-radius: 99px; background: var(--line); }
+.t-dots i.on { background: var(--accent); }
+.tour button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 639px) { .help span { display: none; } }
+
 @media (min-width: 920px) {
   .shell { grid-template-columns: minmax(0, 1fr) minmax(0, 430px); gap: 18px 28px; align-items: start; }
   .shell > header { grid-column: 1 / -1; }
@@ -278,6 +301,7 @@ details.card summary { cursor: pointer; font-weight: 700; }
       <h1>ગોલ્ડ કેલ્ક્યુલેટર</h1>
       <p class="sub">પડતર કિંમતથી લિસ્ટ સેલિંગ પ્રાઇસ સુધી, રૂપિયા અને ડોલરમાં</p>
     </div>
+    <button type="button" class="mini help" id="helpBtn" aria-label="માર્ગદર્શન ખોલો">? <span>માર્ગદર્શન</span></button>
   </header>
 
   <div class="col">
@@ -1041,5 +1065,171 @@ window.PricingEngine = (function () {
 })();
 </script>
 
+
+<!-- Guided tour -->
+<script>
+(function () {
+  var SEEN_KEY = "gc-tour-seen";
+  var STEPS = [
+    { title: "ભાવતોલમાં સ્વાગત છે", body: "આ કેલ્ક્યુલેટર ત્રણ સ્ટેપમાં કામ કરે છે: <b>1. રેટ</b> નાખો, <b>2. પડતર કિંમત</b> કાઢો, <b>3. લિસ્ટ સેલિંગ પ્રાઇસ</b> મેળવો. આ માર્ગદર્શન 1 મિનિટનું છે." },
+    { sel: ".live", title: "લાઇવ રેટ", body: "ગોલ્ડ, ચાંદી અને ડોલરનો રેટ <b>આપોઆપ</b> આવે છે. લીલું ટપકું એટલે રેટ અપડેટ થયો. લાલ હોય તો સાચવેલો જૂનો રેટ વપરાય છે, <b>↻ અપડેટ</b> દબાવો." },
+    { sel: "#goldRate", up: ".field", title: "24K ગોલ્ડ રેટ", body: "તમારા જ્વેલરનો રેટ અલગ હોય તો અહીં <b>જાતે લખો</b>. ખાનું \"જાતે\" થઈ જશે અને ઓટો તેને બદલશે નહીં. ફરી લાઇવ કરવા \"ઓટો\" દબાવો." },
+    { sel: "#pPremium", up: ".field", title: "ભારતીય પ્રીમિયમ", body: "લાઇવ રેટ આંતરરાષ્ટ્રીય છે. ભારતમાં ડ્યુટી અને GST ઉમેરાય છે. આ % એવો રાખો કે <b>ગોલ્ડ રેટ તમારા સ્થાનિક રેટ જેટલો</b> આવે." },
+    { sel: "#labourRate", up: ".field", title: "મજૂરી રેટ", body: "પ્રતિ ગ્રામ મજૂરી. ઘરેણાંના વજન પર લાગે છે. નીચે CVD અને મોઇસાનાઇટનો ડિફોલ્ટ રેટ પણ છે, તમારા <b>સપ્લાયરનો રેટ</b> નાખજો." },
+    { sel: "#karatSeg", up: ".block", title: "વજન અને કેરેટ", body: "ઘરેણાંનું વજન ગ્રામમાં નાખો અને 10K, 14K કે 18K પસંદ કરો. <b>પ્યોર ગોલ્ડ = વજન × પ્યોરિટી %</b>, અને ગોલ્ડનો ખર્ચ એના પર ગણાય છે." },
+    { sel: "#diaList", up: ".block", title: "સ્ટોન", body: "CVD કે મોઇસાનાઇટ પસંદ કરો અને કેરેટ નાખો. ખાસ રેટ ન લખો તો ઉપરનો ડિફોલ્ટ રેટ લાગશે. <b>+ બટનથી</b> વધુ સ્ટોન ઉમેરી શકાય." },
+    { sel: "#costBox", title: "પડતર કિંમત", body: "ગોલ્ડ + મજૂરી + સ્ટોન + શિપિંગ, એટલે <b>તમારે ખરેખર ખર્ચવાની રકમ</b>. શિપિંગ ખર્ચ ઉપરના ખાનામાં નાખો." },
+    { sel: "#h-par", up: "section", title: "વેચાણ સેટિંગ", body: "<b>માર્જિન</b> એટલે નફો કેટલો જોઈએ. પ્લેટફોર્મ ફી, ડિસ્કાઉન્ટ અને કુપન તમારા માર્કેટપ્લેસ પ્રમાણે નાખો. બદલશો તો ભાવ તરત બદલાશે." },
+    { sel: "#sellBox", title: "લિસ્ટ સેલિંગ પ્રાઇસ", body: "આ કિંમત માર્કેટપ્લેસ પર <b>લિસ્ટ કરો</b>. ડિસ્કાઉન્ટ, ફી અને કુપન પછી પણ તમને નક્કી કરેલો નફો મળે એ રીતે ગણેલી છે. નીચે સેલર નેટ અને નફો દેખાય છે." },
+    { title: "બસ, તૈયાર", body: "તમે નાખેલી બધી માહિતી <b>આપોઆપ સચવાય</b> છે, એટલે રિફ્રેશ પછી પણ રહેશે. આ માર્ગદર્શન ફરી જોવા ઉપર જમણે <b>? માર્ગદર્શન</b> દબાવો." }
+  ];
+
+  var root, back, spot, card, idx = 0, isOpen = false, lastFocus = null, raf = 0;
+  function $(id) { return document.getElementById(id); }
+
+  function remember() { try { localStorage.setItem(SEEN_KEY, "1"); } catch (e) {} }
+  function seen() { try { return localStorage.getItem(SEEN_KEY) === "1"; } catch (e) { return false; } }
+
+  function target(step) {
+    if (!step.sel) return null;
+    var el = document.querySelector(step.sel);
+    if (el && step.up) el = el.closest(step.up);
+    return el;
+  }
+
+  function build() {
+    root = document.createElement("div");
+    root.className = "tour";
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "true");
+    root.setAttribute("aria-labelledby", "t-title");
+    root.innerHTML =
+      '<div class="t-back"></div><div class="t-spot"></div>' +
+      '<div class="t-card"><div class="t-step" id="t-step"></div><h2 class="t-title" id="t-title"></h2>' +
+      '<p class="t-body" id="t-body"></p><div class="t-dots" id="t-dots" aria-hidden="true"></div>' +
+      '<div class="t-actions"><button type="button" class="t-skip" id="t-skip">છોડો</button><span class="t-sp"></span>' +
+      '<button type="button" class="t-btn" id="t-prev">પાછળ</button><button type="button" class="t-btn pri" id="t-next">આગળ</button></div></div>';
+    document.body.appendChild(root);
+    back = root.querySelector(".t-back");
+    spot = root.querySelector(".t-spot");
+    card = root.querySelector(".t-card");
+    $("t-skip").addEventListener("click", close);
+    $("t-prev").addEventListener("click", function () { go(idx - 1); });
+    $("t-next").addEventListener("click", function () { if (idx >= STEPS.length - 1) close(); else go(idx + 1); });
+  }
+
+  function fill() {
+    var s = STEPS[idx];
+    $("t-step").textContent = "સ્ટેપ " + (idx + 1) + " / " + STEPS.length;
+    $("t-title").textContent = s.title;
+    $("t-body").innerHTML = s.body;
+    var dots = "";
+    for (var i = 0; i < STEPS.length; i++) dots += '<i class="' + (i <= idx ? "on" : "") + '"></i>';
+    $("t-dots").innerHTML = dots;
+    $("t-prev").hidden = idx === 0;
+    $("t-skip").hidden = idx === STEPS.length - 1;
+    $("t-next").textContent = idx === STEPS.length - 1 ? "સમજાઈ ગયું" : "આગળ";
+  }
+
+  function place(doScroll) {
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var narrow = vw < 640;
+    var el = target(STEPS[idx]);
+    card.style.cssText = "";
+    if (narrow) {
+      card.style.left = "12px"; card.style.right = "12px"; card.style.width = "auto";
+      card.style.bottom = "calc(12px + env(safe-area-inset-bottom, 0px))";
+    } else {
+      card.style.top = "0px"; card.style.left = "0px";
+    }
+    var cardH = card.offsetHeight, cardW = card.offsetWidth;
+
+    if (!el) {
+      spot.style.display = "none"; back.style.display = "block";
+      if (!narrow) {
+        card.style.top = Math.max(12, (vh - cardH) / 2) + "px";
+        card.style.left = Math.max(12, (vw - cardW) / 2) + "px";
+      }
+      return;
+    }
+    back.style.display = "none"; spot.style.display = "block";
+
+    var r = el.getBoundingClientRect();
+    if (doScroll) {
+      var availH = (narrow ? vh - cardH - 24 : vh - 24) - 16;
+      var desired = r.height <= availH ? 16 + (availH - r.height) / 2 : 16;
+      window.scrollBy(0, r.top - desired);
+      r = el.getBoundingClientRect();
+    }
+    spot.style.top = (r.top - 6) + "px"; spot.style.left = (r.left - 6) + "px";
+    spot.style.width = (r.width + 12) + "px"; spot.style.height = (r.height + 12) + "px";
+
+    if (narrow) return;
+    var gap = 16, top = Math.min(Math.max(r.top, 12), vh - cardH - 12), left;
+    if (r.right + gap + cardW <= vw - 12) left = r.right + gap;
+    else if (r.left - gap - cardW >= 12) left = r.left - gap - cardW;
+    else {
+      left = Math.min(Math.max(r.left, 12), vw - cardW - 12);
+      if (r.bottom + gap + cardH <= vh - 12) top = r.bottom + gap;
+      else if (r.top - gap - cardH >= 12) top = r.top - gap - cardH;
+      else top = vh - cardH - 12;
+    }
+    card.style.top = top + "px"; card.style.left = left + "px";
+  }
+
+  function go(i) {
+    idx = Math.max(0, Math.min(STEPS.length - 1, i));
+    fill();
+    place(true);
+    $("t-next").focus({ preventScroll: true });
+  }
+
+  function onKey(e) {
+    if (!isOpen) return;
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); if (idx < STEPS.length - 1) go(idx + 1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); if (idx > 0) go(idx - 1); }
+    else if (e.key === "Tab") {
+      var f = Array.prototype.filter.call(card.querySelectorAll("button"), function (b) { return !b.hidden; });
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (f.indexOf(document.activeElement) === -1) { e.preventDefault(); first.focus(); }
+    }
+  }
+  function onMove() {
+    if (!isOpen || raf) return;
+    raf = requestAnimationFrame(function () { raf = 0; place(false); });
+  }
+
+  function start(i) {
+    if (isOpen) return;
+    lastFocus = document.activeElement;
+    if (!root) build();
+    root.hidden = false;
+    isOpen = true;
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onMove);
+    window.addEventListener("scroll", onMove, { passive: true });
+    go(i || 0);
+  }
+  function close() {
+    if (!isOpen) return;
+    isOpen = false;
+    root.hidden = true;
+    document.removeEventListener("keydown", onKey);
+    window.removeEventListener("resize", onMove);
+    window.removeEventListener("scroll", onMove);
+    remember();
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  $("helpBtn").addEventListener("click", function () { start(0); });
+  window.addEventListener("load", function () {
+    if (!seen()) setTimeout(function () { start(0); }, 700);
+  });
+})();
+</script>
 </body>
 </html>

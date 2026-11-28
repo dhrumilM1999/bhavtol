@@ -34,6 +34,8 @@ Deployment: Netlify, connected to this GitHub repo, publish directory `.`, no bu
    - `runTests(config)`: runs the 7 known cases and 7 checks per case.
 2. The UI script (an IIFE) reads inputs, calls the engine, renders HTML strings into `#costBox`, `#sellBox`, `#bar`, `#testOut`, and saves state.
 
+3. A third `<script>` holds the **guided tour** for first-time visitors. Steps live in the `STEPS` array (`sel` is the element to highlight, optional `up` is a `closest()` selector, `title` and `body` are Gujarati; a step with no `sel` is a centred message). It opens automatically once (flag `gc-tour-seen` in `localStorage`) and again from the "? માર્ગદર્શન" button. It supports Esc, arrow keys, a Tab focus trap and restores focus on close. If you add, remove or rename an input, update the matching step selector.
+
 Keep the split: calculation logic stays in the engine, the UI script only formats and renders. Do not hardcode percentages anywhere else; read them from the inputs or `DEFAULT_CONFIG`.
 
 ### Layout
