@@ -1,0 +1,122 @@
+# CLAUDE.md
+
+Project guide for working on the Gold Calculator. Read this before changing anything.
+
+## What this is
+
+A single-file web app (`index.html`, no build step, no dependencies except Google Fonts) used by a jeweller in Gujarat, India, who sells on a US marketplace. It answers two questions:
+
+1. What does one piece cost me (cost price, in INR with USD shown beneath)?
+2. What listed price do I put on the marketplace (selling price, in USD with INR beneath) so I still earn my profit margin after platform fee, discount and a seller-funded coupon?
+
+All user-facing text is in **Gujarati**. Keep it that way. Numbers use Latin digits (Indian grouping for rupees, US grouping for dollars).
+
+## Files
+
+- `index.html`: the whole app (CSS, HTML, two `<script>` blocks).
+- `README.md`: short description and Netlify steps.
+- `CLAUDE.md`: this file.
+
+Deployment: Netlify, connected to this GitHub repo, publish directory `.`, no build command. Every push to `main` deploys.
+
+## Architecture
+
+`index.html` has two scripts, in this order:
+
+1. `<script id="engine">` sets `window.PricingEngine`. **Pure functions, no DOM access.**
+   - `DEFAULT_CONFIG`: the only place the default percentages live (margin 20%, platform fee 17%, product discount 20%, coupon 8%, coupon cap $100).
+   - `validateConfig(config)`: returns a list of Gujarati error strings.
+   - `calculateSellingPrice(cost, config)`: the selling price formula (see below).
+   - `reverseCost(sellingPrice, config)`: works back to the highest cost the price supports; used by the self-test.
+   - `runTests(config)`: runs the 7 known cases and 7 checks per case.
+2. The UI script (an IIFE) reads inputs, calls the engine, renders HTML strings into `#costBox`, `#sellBox`, `#bar`, `#testOut`, and saves state.
+
+Keep the split: calculation logic stays in the engine, the UI script only formats and renders. Do not hardcode percentages anywhere else; read them from the inputs or `DEFAULT_CONFIG`.
+
+### Layout
+
+Two columns on desktop (inputs left, result panel right, panel sticky). On a phone the result panel follows the inputs and a fixed bottom bar (`#bar`) keeps the listed price visible. The dark emerald result panel keeps its own palette in both light and dark themes. Colours are CSS tokens on `:root`; dark values are redefined under `prefers-color-scheme` and `[data-theme="dark"]`.
+
+## Calculation rules
+
+Cost price (INR):
+
+```
+gold    = weight x purity% x 24K rate per gram
+labour  = weight x labour rate per gram
+stones  = sum(carats x rate per carat)    // CVD and moissanite, per-stone rate overrides the default
+cost    = gold + labour + stones + shipping
+```
+
+Purity defaults: 10K 42%, 14K 59%, 18K 76% (editable). There is no 22K and no wax calculation any more; both were removed on purpose.
+
+Selling price (USD): the engine's `calculateSellingPrice`, with `cost_usd = cost_inr / usd_inr`:
+
+```
+requiredNet  = cost / (1 - profitMargin)
+uncapped     = requiredNet / (1 - platformFee - couponDiscount)
+preCoupon    = uncapped if uncapped x coupon% <= couponMax
+               else (requiredNet + couponMax) / (1 - platformFee)
+listed       = ceil(preCoupon / (1 - productDiscount), to the cent)
+```
+
+Rules baked into the formula (not configurable): the seller pays 100% of the coupon, and the platform fee is charged on the price after product discount, before the coupon. Profit margin is `profit / sellerNet`, not `profit / cost`.
+
+### Expected results (default config)
+
+| Product cost | Listed price |
+|---:|---:|
+| $100 | $208.34 |
+| $200 | $416.67 |
+| $300 | $625.00 |
+| $500 | $1,041.67 |
+| $750 | $1,562.50 |
+| $1,000 | $2,033.14 |
+| $2,000 | $3,915.67 |
+
+These must always pass. Do not change the formula without re-running them.
+
+## Live rates and saving
+
+- Rates refresh on load, every 5 minutes, on returning to the tab, and from the refresh button.
+  - USD/INR: `https://open.er-api.com/v6/latest/USD`, fallback `https://api.frankfurter.dev/v1/latest?from=USD&to=INR`.
+  - Gold and silver (USD per troy ounce): `https://api.gold-api.com/price/XAU` and `/XAG`.
+- INR per gram = `USD per oz x usd_inr / 31.1035 x (1 + premium%)`. The "Indian premium" (default 16%) covers import duty, GST and local premium; it was calibrated to a Gujarat 24K rate of Rs 12,688 on 25 Nov 2026 and must be adjusted by the user.
+- Each of the three rate fields has an **auto / manual** toggle. Typing in a field switches it to manual so live data never overwrites it.
+- If a fetch fails, the last saved values stay in use and the status line turns red. Never block the calculation on a network call.
+- All inputs, karat, purity, stone list and toggles persist in `localStorage` under the key `gc3-state` (older `gc2-*` keys are read once as a fallback). Persistence is per browser, not shared between devices.
+- Every `localStorage` access is wrapped in try/catch; the page must render correctly without it.
+
+## Testing
+
+There is no test framework. Two quick checks:
+
+1. Engine only (Node): extract the `<script id="engine">` block, set `global.window = global`, eval it, and print `PricingEngine.runTests(PricingEngine.DEFAULT_CONFIG)`. Expect 7 of 7 passing.
+2. UI (Playwright): load `index.html`, intercept the three API hosts to return fixed JSON, then check persistence across a reload, the auto/manual toggles, offline fallback, no horizontal scroll at 400px, and no console errors. Real API responses have not been verified from a browser, only mocked ones.
+
+The page also has a built-in "ફોર્મ્યુલા ટેસ્ટ" panel at the bottom that runs the same 7 cases.
+
+## Conventions
+
+- One file, no build tooling, no frameworks. Plain JS (ES5-style `var` and function expressions are used throughout), keep it that way unless asked.
+- Reuse the existing helper functions (`num`, `money`, `usdFmt`, `rowsHtml`, `usdCell`, `inrCell`); do not duplicate formatting logic.
+- Handle empty, zero, negative and invalid input explicitly. `num()` returns `null` for anything that is not a non-negative number.
+- Currency: rupees rounded to whole numbers, dollars always two decimals, listed price rounded up to the cent.
+- Respect `prefers-reduced-motion` and keep keyboard focus visible. Keep the layout working at 400px width with no horizontal scroll.
+
+## Working with the owner
+
+The owner wants to grow as a developer, not just receive code:
+
+- Before a major change, say which parts of the app it touches and the risks.
+- After a significant change, summarise what changed, why this approach, what to learn from it, what to test, and any technical debt.
+- Challenge poor approaches and say plainly when unsure instead of guessing.
+- Reply in Gujarati unless asked otherwise.
+
+## Known gaps
+
+- Silver rate is fetched and shown but not used in any calculation (no silver jewellery costing yet).
+- Stone defaults (CVD Rs 14,000 per carat, moissanite Rs 1,800 per carat) are rough wholesale listing estimates for fancy shapes; smaller or round stones are cheaper.
+- The two USD/INR sources can differ by a rupee or two; the field is editable.
+- Settings are not shared across devices. Sharing would need a small backend or database.
+- The public Netlify link has no login. Anyone with the link can open it.
