@@ -65,8 +65,8 @@
 * { box-sizing: border-box; }
 html { font-size: 14px; }
 body {
-  background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 13.5px; line-height: 1.55;
-  padding-block: 18px 120px;
+  background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 13.5px; line-height: 1.5;
+  padding-block: 12px 120px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   font-variant-numeric: tabular-nums;
@@ -248,17 +248,74 @@ details.card summary { cursor: pointer; font-weight: 700; }
 @media (min-width: 920px) {
   .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 24px; }
   .bar { display: none; }
-  body { padding-block: 26px 40px; }
+  body { padding-block: 12px 24px; }
 }
 @media (max-width: 380px) { .pgrid { grid-template-columns: 1fr 1fr; } .k-v { font-size: 1.45rem; } .rates input { font-size: 0.95rem; padding: 8px; } }
 @media (prefers-reduced-motion: no-preference) { .kpi, .card, .top { transition: background-color 0.2s; } }
+/* one-screen layout: per-piece inputs and results stay in view, set-once settings live in a drawer */
+.shell { gap: 12px; }
+.ratebar { display: flex; gap: 8px 16px; align-items: flex-end; flex-wrap: wrap; }
+.ratebar .rates { flex: 1 1 340px; }
+.ratebar .live { border-top: 0; padding-top: 0; flex: 0 1 auto; flex-direction: column; align-items: flex-start; gap: 4px; }
+.top { padding: 10px 14px 12px; gap: 10px; border-radius: 16px; }
+.kpi { padding: 12px 16px; border-radius: 16px; }
+.work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.work .card { padding: 14px; border-radius: 16px; }
+.work .tot { background: none; padding: 0; margin: 0; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.card-head .sec { margin: 0; }
+.piece .rule { margin: 12px 0; }
+.more { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.more summary { cursor: pointer; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.more .field { margin-top: 8px; }
+.piece .grid2 input, .piece .one input { padding: 8px 10px; }
+.seg button { padding: 8px 4px; }
+.dcard { padding: 10px; gap: 8px; }
+.work .brow { padding: 6px 0; }
+.work .stack { margin-top: 10px; }
+.work .stats { margin-top: 10px; }
+.work .stat { padding: 8px 10px; }
+.tot .grand { font-size: 1.5rem; }
+@media (min-width: 760px) {
+  .work { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "piece cost" "piece sell"; }
+  .piece { grid-area: piece; } #costCard { grid-area: cost; } #sellBox { grid-area: sell; }
+}
+@media (min-width: 1100px) {
+  .top { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 10px 14px; padding: 10px 14px; }
+  .top-row { display: contents; }
+  .top .sub { display: none; }
+  .ratebar { order: 2; flex-wrap: nowrap; }
+  .tools { order: 3; margin-left: 0; }
+  .rates .cap { display: none; }
+  .rates { gap: 8px; }
+  .rates input { padding: 6px 10px; }
+  .live { max-width: 170px; }
+  #kCost .k-note { display: none; }
+  .work .brow { padding: 4px 0; }
+  .work .stat { padding: 6px 10px; }
+  .work { grid-template-columns: 1.05fr 0.95fr 1.1fr; grid-template-areas: "piece cost sell"; }
+}
+
+/* settings drawer */
+.scrim { position: fixed; inset: 0; z-index: 60; background: rgba(30, 20, 18, 0.35); opacity: 0; visibility: hidden; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 70; width: min(460px, 100vw); background: var(--bg); overflow-y: auto; padding: 14px max(14px, env(safe-area-inset-right, 0px)) 24px 14px;
+  display: flex; flex-direction: column; gap: 12px; transform: translateX(100%); visibility: hidden; box-shadow: -10px 0 30px rgba(0, 0, 0, 0.12); outline: none; }
+.d-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+body.sett-open .scrim { opacity: 1; visibility: visible; }
+body.sett-open .drawer { transform: none; visibility: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  .scrim { transition: opacity 0.2s, visibility 0s 0.2s; }
+  .drawer { transition: transform 0.22s ease, visibility 0s 0.22s; }
+  body.sett-open .scrim, body.sett-open .drawer { transition-delay: 0s; }
+  body.touring .scrim, body.touring .drawer { transition: none; }
+}
+
 </style>
 
 </head>
 <body>
 <main class="shell">
   <noscript><div class="noscript">Please turn on JavaScript in your browser to use this calculator.</div></noscript>
-
   <header class="top">
     <div class="top-row">
       <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
@@ -276,10 +333,12 @@ details.card summary { cursor: pointer; font-weight: 700; }
           <button type="button" class="sw" data-th="mono" style="--c:#26262B" aria-label="Graphite theme" title="Graphite"></button>
           <button type="button" class="sw" data-th="saffron" style="--c:#B8500B" aria-label="Saffron theme" title="Saffron"></button>
         </div>
+        <button type="button" class="mini" id="settingsBtn" aria-haspopup="dialog" aria-expanded="false">⚙ Settings</button>
         <button type="button" class="mini help" id="helpBtn" aria-label="Open guide">? <span>Guide</span></button>
       </div>
     </div>
 
+    <div class="ratebar">
     <div class="rates" id="rates">
       <div class="field">
         <div class="lblrow"><label for="fxRate">1 USD = ₹</label><button type="button" class="atag" data-auto="fxRate"></button></div>
@@ -304,6 +363,7 @@ details.card summary { cursor: pointer; font-weight: 700; }
       </div>
       <button type="button" class="mini" id="liveRefresh">↻ Refresh</button>
     </div>
+    </div>
   </header>
 
   <section class="kpis" aria-label="Results">
@@ -317,49 +377,66 @@ details.card summary { cursor: pointer; font-weight: 700; }
     <div class="kpi" id="kProfit"></div>
   </section>
 
-  <div class="cols">
-    <div class="col">
-      <section class="card" aria-labelledby="h-cost">
-        <h2 class="sec" id="h-cost">Product details</h2>
-        <p class="note">Example filled in: 5 g of 18K with 0.50 ct CVD. Change it to your piece.</p>
-        <div class="block">
-          <div class="hero-field">
-            <label for="pw">Jewellery weight</label>
-            <div class="inwrap">
-              <input id="pw" type="number" inputmode="decimal" min="0" step="any" value="5">
-              <span class="suffix">grams</span>
-            </div>
+  <div class="work">
+    <section class="card piece" aria-labelledby="h-cost">
+      <div class="card-head"><h2 class="sec" id="h-cost">This piece</h2><button type="button" class="mini" id="newPiece">New piece</button></div>
+      <div class="block">
+        <div class="grid2">
+          <div class="field">
+            <label for="pw">Jewellery weight (g)</label>
+            <input id="pw" type="number" inputmode="decimal" min="0" step="any" value="5" placeholder="0">
           </div>
-          <div>
-            <span class="lbl">Karat</span>
-            <div class="seg" id="karatSeg"></div>
-          </div>
-          <div class="field one">
-          <label for="shipping">Shipping cost (₹)</label>
-          <input id="shipping" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
-        </div>
-        </div>
-
-        <hr class="rule">
-
-        <div class="block">
-          <span class="lbl">Stones</span>
-          <div class="dias" id="diaList"></div>
-          <div class="adds">
-            <button type="button" class="add" id="addCvd">+ Add CVD</button>
-            <button type="button" class="add" id="addMoi">+ Add moissanite</button>
+          <div class="field">
+            <label for="shipping">Shipping cost (₹)</label>
+            <input id="shipping" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
           </div>
         </div>
+        <div>
+          <span class="lbl">Karat</span>
+          <div class="seg" id="karatSeg"></div>
+        </div>
+      </div>
+      <hr class="rule">
+      <div class="block">
+        <span class="lbl">Stones</span>
+        <div class="dias" id="diaList"></div>
+        <div class="adds">
+          <button type="button" class="add" id="addCvd">+ Add CVD</button>
+          <button type="button" class="add" id="addMoi">+ Add moissanite</button>
+        </div>
+      </div>
+      <details class="more" id="moreBox">
+        <summary>Override product cost ($)</summary>
+        <div class="field one">
+          <input id="manualCost" type="number" inputmode="decimal" step="any" placeholder="Leave empty to use the calculated cost" aria-label="Override product cost in dollars">
+        </div>
+      </details>
+    </section>
 
+    <section class="card" id="costCard" aria-label="Cost breakdown"><div class="tot" id="costBox"></div></section>
 
-        <div class="tot" id="costBox"></div>
-      </section>
+    <section class="card panel" id="sellBox" aria-label="Selling price breakdown"></section>
+  </div>
 
-      <section class="card panel" id="sellBox" aria-label="Selling price breakdown"></section>
-    </div>
+  <section class="card about" aria-labelledby="h-about">
+    <h2 class="sec" id="h-about">How this calculator works</h2>
+    <ul>
+      <li><b>Cost price:</b> pure gold weight × 24K rate, plus labour, CVD diamond, moissanite and shipping.</li>
+      <li><b>Listed selling price:</b> worked out so the profit margin still holds after the platform fee, product discount and seller-funded coupon (with a maximum cap), rounded up to the cent.</li>
+      <li><b>Live rates:</b> gold, silver and USD/INR rates update automatically. Add the Indian premium % to match your local rate.</li>
+    </ul>
+    <p>The calculation is a guide. Check the rates against your jeweller or supplier before buying or selling. What you enter is saved only in your browser and is never sent to our server.</p>
+    <p lang="en">Gold jewellery cost price and selling price calculator for INR and USD, with live gold, silver and USD/INR rates, profit margin, marketplace fee, discount and capped coupon.</p>
+  </section>
+</main>
 
-    <div class="col">
-      <section class="card" aria-labelledby="h-metal">
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-labelledby="h-set" tabindex="-1">
+  <div class="d-head">
+    <div><h2 class="sec" id="h-set">Settings</h2><p class="note" style="margin:0">Set these once. They are saved in this browser and stay the same next time.</p></div>
+    <button type="button" class="mini" id="drawerClose">Close ✕</button>
+  </div>
+  <section class="card" aria-labelledby="h-metal">
         <h2 class="sec" id="h-metal">Metal and labour</h2>
         <p class="note">Gold, silver and dollar rates are in the header above. Everything else is here. All values are saved.</p>
         <div class="grid2">
@@ -392,8 +469,7 @@ details.card summary { cursor: pointer; font-weight: 700; }
         </div>
         <p class="hint-line">CVD ₹14,000 and moissanite ₹1,800 are rough wholesale listing estimates for fancy shapes. Change them to your supplier rates.</p>
       </section>
-
-      <section class="card" aria-labelledby="h-par">
+  <section class="card" aria-labelledby="h-par">
         <h2 class="sec" id="h-par">Selling settings</h2>
         <p class="note">Pricing parameters. All can be changed and are remembered.</p>
         <div class="grid2">
@@ -421,33 +497,13 @@ details.card summary { cursor: pointer; font-weight: 700; }
           <input id="pCouponMax" type="number" inputmode="decimal" min="0" step="any">
         </div>
         <p class="hint-line">The seller pays the full coupon (100%). The platform fee is charged on the price after product discount, before the coupon. These two rules are fixed in the formula. Margin is measured on seller net: profit ÷ seller net.</p>
-        <hr class="rule">
-        <div class="field one">
-          <label for="manualCost">Product cost ($), enter manually</label>
-          <input id="manualCost" type="number" inputmode="decimal" step="any" placeholder="Leave empty to use the cost above">
-        </div>
       </section>
-
-      <div class="resetrow"><button type="button" class="mini" id="resetAll">Reset everything to defaults</button></div>
-
-      <details class="card" id="testBox">
+  <div class="resetrow"><button type="button" class="mini" id="resetAll">Reset everything to defaults</button></div>
+  <details class="card" id="testBox">
         <summary>Formula test</summary>
         <div id="testOut"></div>
       </details>
-    </div>
-  </div>
-
-  <section class="card about" aria-labelledby="h-about">
-    <h2 class="sec" id="h-about">How this calculator works</h2>
-    <ul>
-      <li><b>Cost price:</b> pure gold weight × 24K rate, plus labour, CVD diamond, moissanite and shipping.</li>
-      <li><b>Listed selling price:</b> worked out so the profit margin still holds after the platform fee, product discount and seller-funded coupon (with a maximum cap), rounded up to the cent.</li>
-      <li><b>Live rates:</b> gold, silver and USD/INR rates update automatically. Add the Indian premium % to match your local rate.</li>
-    </ul>
-    <p>The calculation is a guide. Check the rates against your jeweller or supplier before buying or selling. What you enter is saved only in your browser and is never sent to our server.</p>
-    <p lang="en">Gold jewellery cost price and selling price calculator for INR and USD, with live gold, silver and USD/INR rates, profit margin, marketplace fee, discount and capped coupon.</p>
-  </section>
-</main>
+</aside>
 
 
 <div class="bar" id="bar" aria-live="polite"></div>
@@ -935,7 +991,7 @@ window.PricingEngine = (function () {
       $("priceHint").innerHTML = "Suggested price <b>" + usdFmt(rec.sellingPrice) + "</b> (" + pct(cfg.profitMargin) + '% margin)<br>' +
         '<button type="button" class="linkbtn" data-reset="1">Restore suggested price</button>';
     } else {
-      $("priceHint").textContent = "Lowest price that still gives " + pct(cfg.profitMargin) + "% margin after fee, discount and coupon. Type your own price to test an estimate.";
+      $("priceHint").textContent = "Suggested for " + pct(cfg.profitMargin) + "% margin. Type your own price to test it.";
     }
 
     /* 3. profit */
@@ -1098,6 +1154,32 @@ window.PricingEngine = (function () {
   });
   $("liveRefresh").addEventListener("click", refreshLive);
 
+  /* settings drawer */
+  function setDrawer(open, moveFocus) {
+    document.body.classList.toggle("sett-open", open);
+    $("settingsBtn").setAttribute("aria-expanded", String(open));
+    if (moveFocus === false) return;
+    if (open) $("drawerClose").focus({ preventScroll: true }); else $("settingsBtn").focus({ preventScroll: true });
+  }
+  $("settingsBtn").addEventListener("click", function () { setDrawer(!document.body.classList.contains("sett-open")); });
+  $("drawerClose").addEventListener("click", function () { setDrawer(false); });
+  $("scrim").addEventListener("click", function () { setDrawer(false); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !document.body.classList.contains("sett-open") || document.body.classList.contains("touring")) return;
+    setDrawer(false);
+  });
+  document.addEventListener("gc-drawer", function (e) { setDrawer(!!(e.detail), false); });
+
+  /* clears only what changes for every piece; rates and settings stay */
+  $("newPiece").addEventListener("click", function () {
+    $("pw").value = ""; $("shipping").value = ""; $("manualCost").value = ""; $("sellPrice").value = ""; $("moreBox").open = false;
+    priceManual = false;
+    dia = [{ type: "cvd", ct: null, rate: null }];
+    buildDia();
+    update();
+    $("pw").focus();
+  });
+
   var THEMES = ["ruby", "mono", "saffron"];
   function setTheme(t, save) {
     if (THEMES.indexOf(t) === -1) t = "ruby";
@@ -1139,6 +1221,7 @@ window.PricingEngine = (function () {
 
   /* ---------- start ---------- */
   loadState();
+  if ($("manualCost").value.trim() !== "") $("moreBox").open = true;
   buildKarat();
   buildPurity();
   buildDia();
@@ -1159,13 +1242,14 @@ window.PricingEngine = (function () {
   var STEPS = [
     { title: "Welcome to BhavTol", body: "The top shows three answers: <b>1. Making cost</b>, <b>2. Selling price</b> and <b>3. Profit</b>. You can <b>edit the selling price</b> and the profit is recalculated at once. This guide takes about a minute." },
     { sel: "#rates", title: "Rates in the header", body: "Dollar, 24K gold and silver rates come in <b>automatically</b>. If your rates differ, <b>type them in</b>; the box switches to \"Manual\". Press \"Auto\" to go live again." },
-    { sel: "#kCost", title: "1. Making cost", body: "Gold + labour + stones + shipping, which is <b>what you actually spend</b>. Rupees are shown large with dollars below." },
+    { sel: "#kCost", title: "1. Making cost", body: "Gold + labour + stones + shipping, which is <b>what you actually spend</b>. Dollars are shown large with rupees below." },
     { sel: "#sellPrice", up: ".kpi", title: "2. Selling price (editable)", body: "It starts with the <b>suggested price</b>. Type any approximate price and <b>the profit and everything else is recalculated</b>. Press \"Restore\" to go back to the suggestion." },
     { sel: "#kProfit", title: "3. Profit", body: "At this price, <b>how much profit</b> is left after fee, discount and coupon, and what the margin is. You can see at once if it is below target." },
     { sel: "#karatSeg", up: ".block", title: "Weight and karat", body: "Enter the weight in grams and choose 10K, 14K or 18K. <b>Pure gold = weight × purity %</b>." },
     { sel: "#diaList", up: ".block", title: "Stones", body: "Choose CVD or moissanite and enter the carats. If you leave the rate empty the default rate is used. Use the <b>+ buttons</b> to add more stones." },
-    { sel: "#h-metal", up: "section", title: "Metal and labour", body: "<b>Labour, Indian premium, purity % and stone rates</b> are all here in one place. Change them to your supplier rates." },
-    { sel: "#h-par", up: "section", title: "Selling settings", body: "<b>Margin</b> is the profit you want. Set the platform fee, discount and coupon to match your marketplace. Everything updates as you change them." },
+    { sel: "#settingsBtn", title: "Settings (set once)", body: "Labour, Indian premium, purity, stone rates and the selling parameters live here. <b>Set them once</b>; they are saved and stay the same next time. Only the weight, karat, stones and shipping change for each piece. <b>New piece</b> clears just those." },
+    { sel: "#h-metal", up: "section", drawer: true, title: "Metal and labour", body: "<b>Labour, Indian premium, purity % and stone rates</b> are all here in one place. Change them to your supplier rates." },
+    { sel: "#h-par", up: "section", drawer: true, title: "Selling settings", body: "<b>Margin</b> is the profit you want. Set the platform fee, discount and coupon to match your marketplace. Everything updates as you change them." },
     { sel: "#sellBox", title: "Breakdown", body: "How much of the price goes to discount, fee and coupon, plus the <b>break-even price</b> (below this is a loss)." },
     { title: "All set", body: "Everything you enter is <b>saved automatically</b>. Use the coloured dots at the top right to <b>change theme</b>, and <b>? Guide</b> to see this again." }
   ];
@@ -1241,7 +1325,10 @@ window.PricingEngine = (function () {
     back.style.display = "none"; spot.style.display = "block";
 
     var r = el.getBoundingClientRect();
-    if (doScroll) {
+    if (doScroll && el.closest(".drawer")) {
+      try { el.scrollIntoView({ block: "center" }); } catch (e) {}
+      r = el.getBoundingClientRect();
+    } else if (doScroll) {
       var availH = (narrow ? vh - cardH - 24 : vh - 24) - 16;
       var desired = r.height <= availH ? 16 + (availH - r.height) / 2 : 16;
       window.scrollBy(0, r.top - desired);
@@ -1263,8 +1350,11 @@ window.PricingEngine = (function () {
     card.style.top = top + "px"; card.style.left = left + "px";
   }
 
+  function drawer(open) { document.dispatchEvent(new CustomEvent("gc-drawer", { detail: open })); }
+
   function go(i) {
     idx = Math.max(0, Math.min(STEPS.length - 1, i));
+    drawer(!!STEPS[idx].drawer);
     fill();
     place(true);
     $("t-next").focus({ preventScroll: true });
@@ -1295,6 +1385,7 @@ window.PricingEngine = (function () {
     if (!root) build();
     root.hidden = false;
     isOpen = true;
+    document.body.classList.add("touring");
     document.addEventListener("keydown", onKey);
     window.addEventListener("resize", onMove);
     window.addEventListener("scroll", onMove, { passive: true });
@@ -1304,6 +1395,8 @@ window.PricingEngine = (function () {
     if (!isOpen) return;
     isOpen = false;
     root.hidden = true;
+    document.body.classList.remove("touring");
+    drawer(false);
     document.removeEventListener("keydown", onKey);
     window.removeEventListener("resize", onMove);
     window.removeEventListener("scroll", onMove);
