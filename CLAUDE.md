@@ -29,18 +29,21 @@ Deployment: Netlify, connected to this GitHub repo, publish directory `.`, no bu
 1. `<script id="engine">` sets `window.PricingEngine`. **Pure functions, no DOM access.**
    - `DEFAULT_CONFIG`: the only place the default percentages live (margin 20%, platform fee 17%, product discount 20%, coupon 8%, coupon cap $100).
    - `validateConfig(config)`: returns a list of Gujarati error strings.
-   - `calculateSellingPrice(cost, config)`: the selling price formula (see below).
+   - `calculateSellingPrice(cost, config)`: the selling price formula (see below). Its tail calls `evaluateSellingPrice`.
+   - `evaluateSellingPrice(price, cost, config)`: works forward from ANY listed price (recommended or typed by hand) and returns fee, coupon, seller net, profit and margin. Single source of truth for the breakdown.
    - `reverseCost(sellingPrice, config)`: works back to the highest cost the price supports; used by the self-test.
-   - `runTests(config)`: runs the 7 known cases and 7 checks per case.
-2. The UI script (an IIFE) reads inputs, calls the engine, renders HTML strings into `#costBox`, `#sellBox`, `#bar`, `#testOut`, and saves state.
+   - `runTests(config)`: runs the 7 known cases and 8 checks per case (the 8th, `evaluate`, proves the typed-price path agrees and that the recommended price is the lowest cent that reaches the margin).
+2. The UI script (an IIFE) reads inputs, calls the engine, renders HTML strings into `#kCost`, `#kProfit`, `#costBox`, `#sellBox`, `#bar`, `#testOut`, and saves state. `renderResults` handles the three answer cards. The selling price input `#sellPrice` is **editable**: empty/untouched = auto (shows the recommended price), typed = manual (`priceManual`, saved as `pm`), evaluated with `evaluateSellingPrice`; the break-even price reuses `calculateSellingPrice` with margin 0.
 
-3. A third `<script>` holds the **guided tour** for first-time visitors. Steps live in the `STEPS` array (`sel` is the element to highlight, optional `up` is a `closest()` selector, `title` and `body` are Gujarati; a step with no `sel` is a centred message). It opens automatically once (flag `gc-tour-seen` in `localStorage`) and again from the "? માર્ગદર્શન" button. It supports Esc, arrow keys, a Tab focus trap and restores focus on close. If you add, remove or rename an input, update the matching step selector.
+3. A third `<script>` holds the **guided tour** for first-time visitors. Steps live in the `STEPS` array (11 steps) (`sel` is the element to highlight, optional `up` is a `closest()` selector, `title` and `body` are Gujarati; a step with no `sel` is a centred message). It opens automatically once (flag `gc-tour-seen` in `localStorage`) and again from the "? માર્ગદર્શન" button. It supports Esc, arrow keys, a Tab focus trap and restores focus on close. If you add, remove or rename an input, update the matching step selector.
 
 Keep the split: calculation logic stays in the engine, the UI script only formats and renders. Do not hardcode percentages anywhere else; read them from the inputs or `DEFAULT_CONFIG`.
 
 ### Layout
 
-Two columns on desktop (inputs left, result panel right, panel sticky). On a phone the result panel follows the inputs and a fixed bottom bar (`#bar`) keeps the listed price visible. The dark emerald result panel keeps its own palette in both light and dark themes. Colours are CSS tokens on `:root`; dark values are redefined under `prefers-color-scheme` and `[data-theme="dark"]`.
+Header card with the three live rates (`#rates`: USD/INR, gold, silver, each with auto/manual), then three answer cards (1 making cost, 2 editable selling price, 3 profit), then two columns: left = product details, cost breakdown, selling breakdown; right = "ધાતુ અને મજૂરી" (labour, premium, purity, stone rates), "વેચાણ સેટિંગ", reset, tests. On a phone a fixed bottom bar (`#bar`) keeps price and profit visible.
+
+Themes: three light themes, no green or blue (`ruby` default, `mono` graphite, `saffron`), tokens under `:root[data-theme=...]`, chosen with the swatches in the header, saved in `gc-theme`, applied by a tiny inline script in `<head>` to avoid a flash. Dark mode was dropped. The owner will pick one theme; then remove the switcher and regenerate favicon, OG image and manifest colours (still emerald).
 
 ## Calculation rules
 

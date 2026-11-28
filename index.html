@@ -41,73 +41,39 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>html,body{margin:0}</style>
+<script>try{var t=localStorage.getItem("gc-theme");if(t==="ruby"||t==="mono"||t==="saffron")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: inputs on the left, a dark emerald result panel on the right (sticky on desktop). On a phone the panel follows the inputs and a fixed bottom bar keeps the listed price in view. The champagne price on the panel is the one bold element, everything else stays quiet. */
-:root {
-  --bg: #ECEFEA;
-  --surface: #FFFFFF;
-  --surface-2: #F4F6F3;
-  --fg: #13201B;
-  --muted: #5B6A63;
-  --line: #D9DFDA;
-  --accent: #0E6B54;
-  --accent-fg: #FFFFFF;
-  --accent-soft: #DCEFE7;
-  --warn: #B3261E;
-  --c-gold: #B8860B;
-  --dia: #1E88C7;
-  --moi: #7B45C2;
-  --k10: #E3CF94; --k10-hi: #F6EBC4;
-  --k14: #DDBB55; --k14-hi: #F3DC8F;
-  --k18: #D19F22; --k18-hi: #EDCB66;
-  /* result panel keeps its own dark palette in both themes */
-  --panel: #0D2822;
-  --panel-2: #16382F;
-  --panel-fg: #EAF5F0;
-  --panel-muted: #9CB9AE;
-  --panel-line: #27493F;
-  --champ: #F1D88C;
-  --p-cost: #D9B65A;
-  --p-profit: #5FD3AA;
-  --p-fee: #F2877E;
-  --p-coupon: #B99CF5;
+/* Three light, minimal themes (ruby, graphite, saffron). No green or blue. The theme is chosen with the swatches in the header and kept in localStorage as gc-theme. Layout: header card with the three live rates, then three result cards (making cost, editable selling price, profit), then two columns of inputs and breakdowns. */
+:root, :root[data-theme="ruby"] {
+  --bg: #F8F3F1; --surface: #FFFFFF; --surface-2: #F5EEEB; --fg: #231A1C; --muted: #75666A; --line: #E9DEDB;
+  --accent: #9B2D4B; --accent-fg: #FFFFFF; --accent-soft: #F8E6EA; --warn: #D4380D;
+  --c-gold: #A9770F; --dia: #7B3FA0; --moi: #D17A1D; --taupe: #A09490;
   --font: "Sora", "Noto Sans Gujarati", system-ui, sans-serif;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0A1411; --surface: #111E19; --surface-2: #17261F; --fg: #E7F1EC; --muted: #93A9A0; --line: #223530;
-    --accent: #5FD3AA; --accent-fg: #08241B; --accent-soft: #16352C; --warn: #FF9C94;
-    --c-gold: #E3B94F; --dia: #6EC1F2; --moi: #C49CF2;
-    color-scheme: dark;
-  }
+:root[data-theme="mono"] {
+  --bg: #F4F4F2; --surface: #FFFFFF; --surface-2: #EEEEEB; --fg: #1B1B1E; --muted: #66666B; --line: #E1E1DD;
+  --accent: #26262B; --accent-fg: #FFFFFF; --accent-soft: #E8E8E4; --warn: #C2410C;
+  --c-gold: #8F6B14; --dia: #7B3FA0; --moi: #C2410C; --taupe: #A3A3A0;
 }
-:root[data-theme="dark"] {
-  --bg: #0A1411; --surface: #111E19; --surface-2: #17261F; --fg: #E7F1EC; --muted: #93A9A0; --line: #223530;
-  --accent: #5FD3AA; --accent-fg: #08241B; --accent-soft: #16352C; --warn: #FF9C94;
-  --c-gold: #E3B94F; --dia: #6EC1F2; --moi: #C49CF2;
-  color-scheme: dark;
+:root[data-theme="saffron"] {
+  --bg: #FBF6EC; --surface: #FFFFFF; --surface-2: #F7EEDC; --fg: #2A1E10; --muted: #7A6A55; --line: #EDE1CB;
+  --accent: #B8500B; --accent-fg: #FFFFFF; --accent-soft: #FBE9D3; --warn: #B42318;
+  --c-gold: #8A6D12; --dia: #7B3FA0; --moi: #B0407A; --taupe: #A39684;
 }
 
 * { box-sizing: border-box; }
 body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.55;
-  padding-block: 22px 110px;
+  background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.55;
+  padding-block: 18px 120px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   font-variant-numeric: tabular-nums;
 }
-.shell { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-
-header { display: flex; align-items: center; gap: 12px; }
-.mark { width: 40px; height: 40px; flex: none; }
-h1 { font-size: 1.4rem; line-height: 1.25; margin: 0; font-weight: 800; text-wrap: balance; }
-.sub { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.shell { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
 .card { background: var(--surface); border-radius: 18px; padding: 18px; }
 .sec { font-size: 1rem; font-weight: 700; margin: 0 0 2px; }
@@ -117,36 +83,72 @@ h1 { font-size: 1.4rem; line-height: 1.25; margin: 0; font-weight: 800; text-wra
 .hint-line { margin: 12px 0 0; font-size: 0.78rem; color: var(--muted); }
 
 label, .lbl { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
-input[type="number"] {
-  width: 100%; font: inherit; font-variant-numeric: tabular-nums;
-  border: 1.5px solid transparent; border-radius: 12px; background: var(--surface-2); color: var(--fg);
-}
+input[type="number"] { width: 100%; font: inherit; font-variant-numeric: tabular-nums; border: 1.5px solid transparent; border-radius: 12px; background: var(--surface-2); color: var(--fg); }
 input:hover { border-color: var(--line); }
 input:focus { border-color: var(--accent); outline: none; }
-button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
+button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .grid2 + .grid2, .grid2 + .field { margin-top: 12px; }
 .grid2 input, .one input { font-size: 1.05rem; font-weight: 600; padding: 10px 12px; }
 
-/* currency strip */
-.fx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; background: var(--accent-soft); border-radius: 14px; padding: 14px; }
-.fx .eq { font-size: 1.15rem; font-weight: 700; color: var(--accent); line-height: 1.3; }
-.fx .eq small { display: block; font-size: 0.74rem; font-weight: 500; color: var(--muted); }
-.fx input { font-size: 1.25rem; font-weight: 700; padding: 8px 12px; background: var(--surface); }
+/* header: brand, theme swatches, help, and the three live rates */
+.top { background: var(--surface); border-radius: 20px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+.top-row { display: flex; align-items: center; gap: 12px; }
+.top-row > div { min-width: 0; }
+.mark { width: 38px; height: 38px; flex: none; }
+.mark rect { fill: var(--accent); }
+.mark path { stroke: var(--accent-fg); }
+h1 { font-size: 1.3rem; line-height: 1.25; margin: 0; font-weight: 800; text-wrap: balance; }
+.sub { margin: 0; color: var(--muted); font-size: 0.8rem; }
+.tools { margin-left: auto; display: flex; align-items: center; gap: 10px; flex: none; }
+.themes { display: flex; gap: 6px; }
+.sw { width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--c); }
+.mini { font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--accent); background: transparent; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 10px; cursor: pointer; white-space: nowrap; flex: none; }
+.rates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.rates input { font-size: 1.05rem; font-weight: 700; padding: 9px 10px; }
+.rates .cap { font-size: 0.7rem; color: var(--muted); min-height: 1.2em; line-height: 1.3; }
+.lblrow { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2px 6px; min-height: 22px; }
+.lblrow label { min-width: 0; }
+.atag { font: inherit; font-size: 0.68rem; font-weight: 700; border-radius: 99px; border: 0; padding: 2px 9px; cursor: pointer; background: var(--accent); color: var(--accent-fg); flex: none; }
+.atag.off { background: var(--surface-2); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.live { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+.l-wrap { min-width: 0; }
+.l-t { font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.l-s { font-size: 0.72rem; color: var(--muted); font-weight: 500; margin-top: 1px; }
+.ldot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+.ldot.ok { background: var(--accent); }
+.ldot.bad { background: var(--warn); }
+.ldot.load { background: var(--c-gold); }
+
+/* the three answers */
+.kpis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.kpi { background: var(--surface); border-radius: 18px; padding: 16px 18px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kpi-price { box-shadow: inset 0 0 0 2px var(--accent); }
+.k-l { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+.k-n { width: 20px; height: 20px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.k-badge { margin-left: auto; font-size: 0.68rem; font-weight: 700; border-radius: 99px; padding: 2px 9px; background: var(--accent-soft); color: var(--accent); }
+.k-badge.man { background: var(--accent); color: var(--accent-fg); }
+.k-v { font-size: 2.1rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; word-break: break-word; margin-top: 4px; }
+.k-v.pos { color: var(--accent); }
+.k-v.neg { color: var(--warn); }
+.k-s { font-size: 1rem; font-weight: 600; color: var(--muted); }
+.k-note { margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
+.k-note b { color: var(--fg); font-weight: 700; }
+.k-note .neg { color: var(--warn); font-weight: 700; }
+.k-note .pos { color: var(--accent); font-weight: 700; }
+.pin { position: relative; margin-top: 4px; }
+.pin input { font-size: 1.9rem; font-weight: 800; padding: 6px 12px 6px 38px; letter-spacing: -0.02em; }
+.pin .cur { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 1.3rem; font-weight: 700; color: var(--muted); pointer-events: none; }
+.linkbtn { font: inherit; font-size: 0.78rem; font-weight: 700; color: var(--accent); background: transparent; border: 0; padding: 4px 0; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 
 .inwrap { position: relative; }
 .inwrap input { font-size: 1.8rem; font-weight: 700; padding: 10px 76px 10px 14px; }
 .inwrap .suffix { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 500; font-size: 0.85rem; pointer-events: none; }
 .hero-field { display: flex; flex-direction: column; gap: 6px; }
-
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
-.seg button, .tseg button {
-  font: inherit; font-weight: 700; border-radius: 12px; cursor: pointer; border: 0;
-  background: var(--surface-2); color: var(--fg);
-  display: flex; align-items: center; justify-content: center; gap: 7px;
-}
+.seg button, .tseg button { font: inherit; font-weight: 700; border-radius: 12px; cursor: pointer; border: 0; background: var(--surface-2); color: var(--fg); display: flex; align-items: center; justify-content: center; gap: 7px; }
 .seg button { padding: 11px 4px; }
 .seg button[aria-pressed="true"], .tseg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
 .dot { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, var(--mh), var(--m)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16); flex: none; }
@@ -164,8 +166,10 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); 
 .dsum b { color: var(--fg); font-weight: 700; }
 .adds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .add { font: inherit; font-weight: 600; font-size: 0.85rem; color: var(--accent); background: transparent; border: 1.5px dashed var(--accent); border-radius: 12px; padding: 10px 6px; cursor: pointer; }
+.pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pgrid input { font-size: 1rem; font-weight: 600; padding: 9px 8px; text-align: center; }
 
-/* breakdown rows, shared by the cost box and the result panel */
+/* breakdown rows, shared by the cost box and the selling breakdown */
 .stack { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: var(--line); margin-top: 14px; gap: 2px; }
 .stack i { display: block; height: 100%; }
 .brow { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -178,47 +182,33 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); 
 .bamt small { display: block; font-size: 0.74rem; font-weight: 500; color: var(--muted); }
 .missing { margin-top: 10px; font-size: 0.82rem; color: var(--c-gold); font-weight: 600; }
 .warn { font-size: 0.9rem; color: var(--warn); font-weight: 600; }
-
-/* cost box inside the cost card */
 .tot { background: var(--surface-2); border-radius: 14px; padding: 16px; margin-top: 18px; }
 .tot .lab { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
-.tot .grand { font-size: 2rem; font-weight: 800; line-height: 1.15; }
-.tot .usd { font-size: 1.05rem; font-weight: 600; color: var(--muted); }
-
-/* result panel */
-.panel { background: var(--panel); color: var(--panel-fg); border-radius: 22px; padding: 20px; }
-.panel .p-lab { font-size: 0.8rem; color: var(--panel-muted); font-weight: 500; }
-.panel .p-price { font-size: 3rem; line-height: 1.1; font-weight: 800; color: var(--champ); letter-spacing: -0.02em; word-break: break-word; }
-.panel .p-sub { font-size: 1.05rem; font-weight: 600; color: var(--panel-muted); }
-.panel .bmeta, .panel .bamt small { color: var(--panel-muted); }
-.panel .brow { border-color: var(--panel-line); }
-.panel .stack { background: var(--panel-2); }
-.panel .warn { color: #FFB4AB; }
-.panel .missing { color: var(--champ); }
-.p-flow { margin-top: 14px; border-top: 1px solid var(--panel-line); }
-.chip { display: inline-block; font-size: 0.7rem; font-weight: 700; color: var(--p-coupon); border: 1px solid var(--p-coupon); border-radius: 99px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
+.tot .grand { font-size: 1.8rem; font-weight: 800; line-height: 1.15; }
+.tot .usd { font-size: 1rem; font-weight: 600; color: var(--muted); }
+.p-flow { margin-top: 10px; border-top: 1px solid var(--line); }
+.chip { display: inline-block; font-size: 0.7rem; font-weight: 700; color: var(--dia); border: 1px solid var(--dia); border-radius: 99px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
 .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
-.stat { background: var(--panel-2); border-radius: 14px; padding: 12px 10px; min-width: 0; }
-.stat .s-l { font-size: 0.72rem; color: var(--panel-muted); font-weight: 500; line-height: 1.3; }
-.stat .s-v { font-size: 1.1rem; font-weight: 700; margin-top: 2px; word-break: break-word; }
-.stat .s-v.pos { color: var(--p-profit); }
-.stat .s-s { font-size: 0.72rem; color: var(--panel-muted); }
-.big { font-size: 1.05rem; }
+.stat { background: var(--surface-2); border-radius: 14px; padding: 12px 10px; min-width: 0; }
+.stat .s-l { font-size: 0.72rem; color: var(--muted); font-weight: 500; line-height: 1.3; }
+.stat .s-v { font-size: 1.05rem; font-weight: 700; margin-top: 2px; word-break: break-word; }
+.stat .s-v.neg { color: var(--warn); }
+.stat .s-s { font-size: 0.72rem; color: var(--muted); }
+.panel .p-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.panel .p-lab { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+.panel .p-price { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.01em; }
 
 /* phone bar */
-.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--panel); color: var(--panel-fg); border-top: 1px solid var(--panel-line);
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--surface); color: var(--fg); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.06);
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
-.bar .b-l { font-size: 0.72rem; color: var(--panel-muted); line-height: 1.3; }
-.bar .b-p { font-size: 1.5rem; font-weight: 800; color: var(--champ); line-height: 1.1; }
-.bar .b-r { text-align: right; font-size: 0.78rem; color: var(--panel-muted); line-height: 1.4; }
-.bar .b-r b { color: var(--p-profit); font-weight: 700; }
+.bar .b-l { font-size: 0.72rem; color: var(--muted); line-height: 1.3; }
+.bar .b-p { font-size: 1.45rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
+.bar .b-r { text-align: right; font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+.bar .b-r b { color: var(--fg); font-weight: 700; }
+.bar .b-r b.neg { color: var(--warn); }
 
 details.card summary { cursor: pointer; font-weight: 700; }
-.pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-.pgrid input { font-size: 1rem; font-weight: 600; padding: 9px 8px; text-align: center; }
-
-/* self-test */
 .tline { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 24px; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 0.85rem; align-items: center; }
 .tline.head { border-top: 0; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
 .tline .r { text-align: right; }
@@ -226,42 +216,19 @@ details.card summary { cursor: pointer; font-weight: 700; }
 .bad { color: var(--warn); font-weight: 800; }
 .tsum { margin-top: 12px; font-weight: 700; }
 .checks { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; }
-
-
-/* live rates */
-.live { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface-2); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
-.l-wrap { min-width: 0; }
-.l-t { font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.l-s { font-size: 0.72rem; color: var(--muted); font-weight: 500; margin-top: 1px; }
-.ldot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
-.ldot.ok { background: var(--accent); }
-.ldot.bad { background: var(--warn); }
-.ldot.load { background: var(--c-gold); }
-.mini { font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--accent); background: transparent; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 10px; cursor: pointer; white-space: nowrap; flex: none; }
-.lblrow { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 22px; }
-.lblrow label { min-width: 0; }
-.atag { font: inherit; font-size: 0.68rem; font-weight: 700; border-radius: 99px; border: 0; padding: 2px 9px; cursor: pointer; background: var(--accent); color: var(--accent-fg); flex: none; }
-.atag.off { background: var(--surface-2); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
-.fx .atag.off { background: var(--surface); }
 .resetrow { display: flex; justify-content: center; }
 
-
-/* about + footer */
-.about { grid-column: 1 / -1; }
 .about h2 { font-size: 1.05rem; margin: 0 0 8px; }
 .about p { margin: 0 0 10px; font-size: 0.88rem; color: var(--muted); max-width: 70ch; }
 .about ul { margin: 0 0 12px; padding-left: 1.2em; font-size: 0.88rem; color: var(--muted); max-width: 70ch; display: flex; flex-direction: column; gap: 6px; }
 .about li b { color: var(--fg); font-weight: 600; }
 .noscript { background: var(--surface); border-radius: 14px; padding: 14px; font-weight: 600; }
 
-
 /* guided tour */
-header > div { min-width: 0; }
-.help { margin-left: auto; }
 .tour { position: fixed; inset: 0; z-index: 200; }
-.t-back { position: fixed; inset: 0; background: rgba(6, 18, 14, 0.72); }
-.t-spot { position: fixed; border-radius: 16px; pointer-events: none; box-shadow: 0 0 0 2px #F1D88C, 0 0 0 100vmax rgba(6, 18, 14, 0.72); }
-.t-card { position: fixed; background: var(--surface); color: var(--fg); border-radius: 18px; padding: 16px; width: min(360px, calc(100vw - 24px)); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4); }
+.t-back { position: fixed; inset: 0; background: rgba(30, 20, 18, 0.62); }
+.t-spot { position: fixed; border-radius: 16px; pointer-events: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 100vmax rgba(30, 20, 18, 0.62); }
+.t-card { position: fixed; background: var(--surface); color: var(--fg); border-radius: 18px; padding: 16px; width: min(360px, calc(100vw - 24px)); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); }
 .t-step { font-size: 0.72rem; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; }
 .t-title { font-size: 1.05rem; font-weight: 700; margin: 2px 0 6px; }
 .t-body { margin: 0 0 14px; font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
@@ -275,181 +242,201 @@ header > div { min-width: 0; }
 .t-dots i { height: 4px; flex: 1; border-radius: 99px; background: var(--line); }
 .t-dots i.on { background: var(--accent); }
 .tour button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (max-width: 639px) { .help span { display: none; } }
 
+@media (max-width: 639px) { .help span { display: none; } .sub { display: none; } }
+@media (min-width: 760px) { .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kpi { padding: 18px 20px; } }
 @media (min-width: 920px) {
-  .shell { grid-template-columns: minmax(0, 1fr) minmax(0, 430px); gap: 18px 28px; align-items: start; }
-  .shell > header { grid-column: 1 / -1; }
-  .sticky { position: sticky; top: 20px; }
+  .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 24px; }
   .bar { display: none; }
-  body { padding-block: 28px 40px; }
+  body { padding-block: 26px 40px; }
 }
-@media (max-width: 380px) { .pgrid { grid-template-columns: 1fr 1fr; } .fx { grid-template-columns: 1fr; } .panel .p-price { font-size: 2.5rem; } }
+@media (max-width: 380px) { .pgrid { grid-template-columns: 1fr 1fr; } .k-v { font-size: 1.8rem; } .rates input { font-size: 0.95rem; padding: 8px; } }
+@media (prefers-reduced-motion: no-preference) { .kpi, .card, .top { transition: background-color 0.2s; } }
 </style>
 
 </head>
 <body>
 <main class="shell">
   <noscript><div class="noscript">આ કેલ્ક્યુલેટર ચલાવવા માટે બ્રાઉઝરમાં JavaScript ચાલુ કરો.</div></noscript>
-  <header>
-    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
-      <rect width="40" height="40" rx="12" fill="#0D2822"/>
-      <path d="M12 16 L16 11 H24 L28 16 L20 29 Z" fill="none" stroke="#F1D88C" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M12 16 H28 M16 11 L20 16 L24 11 M20 16 V29" fill="none" stroke="#F1D88C" stroke-width="1.4" stroke-linejoin="round" opacity="0.75"/>
-    </svg>
-    <div>
-      <h1>ગોલ્ડ કેલ્ક્યુલેટર</h1>
-      <p class="sub">પડતર કિંમતથી લિસ્ટ સેલિંગ પ્રાઇસ સુધી, રૂપિયા અને ડોલરમાં</p>
+
+  <header class="top">
+    <div class="top-row">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="12"/>
+        <path d="M12 16 L16 11 H24 L28 16 L20 29 Z" fill="none" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M12 16 H28 M16 11 L20 16 L24 11 M20 16 V29" fill="none" stroke-width="1.4" stroke-linejoin="round" opacity="0.75"/>
+      </svg>
+      <div>
+        <h1>ગોલ્ડ કેલ્ક્યુલેટર</h1>
+        <p class="sub">ખર્ચથી સેલિંગ પ્રાઇસ અને નફા સુધી</p>
+      </div>
+      <div class="tools">
+        <div class="themes" id="themes" role="group" aria-label="થીમ પસંદ કરો">
+          <button type="button" class="sw" data-th="ruby" style="--c:#9B2D4B" aria-label="રૂબી થીમ" title="રૂબી"></button>
+          <button type="button" class="sw" data-th="mono" style="--c:#26262B" aria-label="ગ્રેફાઇટ થીમ" title="ગ્રેફાઇટ"></button>
+          <button type="button" class="sw" data-th="saffron" style="--c:#B8500B" aria-label="કેસર થીમ" title="કેસર"></button>
+        </div>
+        <button type="button" class="mini help" id="helpBtn" aria-label="માર્ગદર્શન ખોલો">? <span>માર્ગદર્શન</span></button>
+      </div>
     </div>
-    <button type="button" class="mini help" id="helpBtn" aria-label="માર્ગદર્શન ખોલો">? <span>માર્ગદર્શન</span></button>
+
+    <div class="rates" id="rates">
+      <div class="field">
+        <div class="lblrow"><label for="fxRate">1 ડોલર = ₹</label><button type="button" class="atag" data-auto="fxRate"></button></div>
+        <input id="fxRate" type="number" inputmode="decimal" min="0" step="any">
+        <div class="cap" id="fxEq"></div>
+      </div>
+      <div class="field">
+        <div class="lblrow"><label for="goldRate">24K ગોલ્ડ ₹/ગ્રામ</label><button type="button" class="atag" data-auto="goldRate"></button></div>
+        <input id="goldRate" type="number" inputmode="decimal" min="0" step="any">
+        <div class="cap" id="goldCap"></div>
+      </div>
+      <div class="field">
+        <div class="lblrow"><label for="silverRate">ચાંદી ₹/ગ્રામ</label><button type="button" class="atag" data-auto="silverRate"></button></div>
+        <input id="silverRate" type="number" inputmode="decimal" min="0" step="any">
+        <div class="cap" id="silverCap"></div>
+      </div>
+    </div>
+
+    <div class="live">
+      <div class="l-wrap">
+        <div class="l-t"><span class="ldot load" id="liveDot"></span><span id="liveStatus">લાઇવ રેટ લાવી રહ્યા છીએ…</span></div>
+      </div>
+      <button type="button" class="mini" id="liveRefresh">↻ અપડેટ</button>
+    </div>
   </header>
 
-  <div class="col">
-    <section class="card" aria-labelledby="h-rate">
-      <h2 class="sec" id="h-rate">રેટ</h2>
-      <p class="note">ગોલ્ડ, ચાંદી અને ડોલરનો રેટ આપોઆપ અપડેટ થાય છે. તમે નાખેલું બધું ફોનમાં સચવાય છે.</p>
-      <div class="live">
-        <div class="l-wrap">
-          <div class="l-t"><span class="ldot load" id="liveDot"></span><span id="liveStatus">લાઇવ રેટ લાવી રહ્યા છીએ…</span></div>
-          <div class="l-s" id="liveSpot"></div>
-        </div>
-        <button type="button" class="mini" id="liveRefresh">↻ અપડેટ</button>
-      </div>
-      <div class="fx">
-        <div class="eq" id="fxEq"></div>
-        <div class="field">
-          <div class="lblrow"><label for="fxRate">1 ડોલર = ₹</label><button type="button" class="atag" data-auto="fxRate"></button></div>
-          <input id="fxRate" type="number" inputmode="decimal" min="0" step="any">
-        </div>
-      </div>
+  <section class="kpis" aria-label="પરિણામ">
+    <div class="kpi" id="kCost"></div>
+    <div class="kpi kpi-price" id="kPrice">
+      <div class="k-l"><span class="k-n">2</span><label for="sellPrice">પ્રોડક્ટ સેલિંગ પ્રાઇસ</label><span class="k-badge" id="priceBadge"></span></div>
+      <div class="pin"><span class="cur" aria-hidden="true">$</span><input id="sellPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="0.00"></div>
+      <div class="k-s" id="priceSub"></div>
+      <div class="k-note" id="priceHint"></div>
+    </div>
+    <div class="kpi" id="kProfit"></div>
+  </section>
 
-      <hr class="rule">
-      <p class="grp">ધાતુ અને મજૂરી</p>
-      <div class="grid2">
-        <div class="field">
-          <div class="lblrow"><label for="goldRate">24K ગોલ્ડ (₹/ગ્રામ)</label><button type="button" class="atag" data-auto="goldRate"></button></div>
-          <input id="goldRate" type="number" inputmode="decimal" min="0" step="any">
-        </div>
-        <div class="field">
-          <div class="lblrow"><label for="silverRate">ચાંદી (₹/ગ્રામ)</label><button type="button" class="atag" data-auto="silverRate"></button></div>
-          <input id="silverRate" type="number" inputmode="decimal" min="0" step="any">
-        </div>
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label for="labourRate">મજૂરી (₹/ગ્રામ)</label>
-          <input id="labourRate" type="number" inputmode="decimal" min="0" step="any">
-        </div>
-        <div class="field">
-          <label for="pPremium">ભારતીય પ્રીમિયમ (%)</label>
-          <input id="pPremium" type="number" inputmode="decimal" min="0" step="any">
-        </div>
-      </div>
-      <p class="hint-line">લાઇવ રેટ આંતરરાષ્ટ્રીય બજારનો છે. ભારતમાં ઇમ્પોર્ટ ડ્યુટી, GST અને સ્થાનિક પ્રીમિયમ ઉમેરાય છે, એટલે ગોલ્ડ અને ચાંદીના રેટમાં આ % ઉમેરાય છે. 16% મેં 25 નવે. 2026 ના ગુજરાતના ₹12,688 સાથે મેળવીને મૂક્યું છે. તમારા સ્થાનિક રેટ સાથે મેળ ખાય ત્યાં સુધી બદલો. ખાનામાં જાતે રેટ લખશો તો તે ખાનાનું ઓટો બંધ થશે, "ઓટો" બટનથી ફરી ચાલુ થશે. ચાંદીનો રેટ હાલ કોઈ ગણતરીમાં વપરાતો નથી.</p>
-
-      <hr class="rule">
-      <p class="grp">સ્ટોન</p>
-      <div class="grid2">
-        <div class="field">
-          <label for="cvdRate">CVD ડાયમંડ (₹/કેરેટ)</label>
-          <input id="cvdRate" type="number" inputmode="decimal" min="0" step="any">
-        </div>
-        <div class="field">
-          <label for="moiRate">મોઇસાનાઇટ (₹/કેરેટ)</label>
-          <input id="moiRate" type="number" inputmode="decimal" min="0" step="any">
-        </div>
-      </div>
-      <p class="hint-line">CVD ₹14,000 અને મોઇસાનાઇટ ₹1,800 ફેન્સી શેપના હોલસેલ લિસ્ટિંગનો અંદાજ છે. તમારા પાર્ટીના રેટ પ્રમાણે બદલો.</p>
-    </section>
-
-    <section class="card" aria-labelledby="h-cost">
-      <h2 class="sec" id="h-cost">પડતર કિંમત</h2>
-      <p class="note">ઉદાહરણ તરીકે 5 ગ્રામ 18K અને 0.50 કેરેટ CVD ભરેલા છે. તમારા પ્રમાણે બદલો.</p>
-      <div class="block">
-        <div class="hero-field">
-          <label for="pw">ઘરેણાંનું વજન</label>
-          <div class="inwrap">
-            <input id="pw" type="number" inputmode="decimal" min="0" step="any" value="5">
-            <span class="suffix">ગ્રામ</span>
+  <div class="cols">
+    <div class="col">
+      <section class="card" aria-labelledby="h-cost">
+        <h2 class="sec" id="h-cost">પ્રોડક્ટની વિગત</h2>
+        <p class="note">ઉદાહરણ તરીકે 5 ગ્રામ 18K અને 0.50 કેરેટ CVD ભરેલા છે. તમારા પ્રમાણે બદલો.</p>
+        <div class="block">
+          <div class="hero-field">
+            <label for="pw">ઘરેણાંનું વજન</label>
+            <div class="inwrap">
+              <input id="pw" type="number" inputmode="decimal" min="0" step="any" value="5">
+              <span class="suffix">ગ્રામ</span>
+            </div>
+          </div>
+          <div>
+            <span class="lbl">કેરેટ</span>
+            <div class="seg" id="karatSeg"></div>
           </div>
         </div>
-        <div>
-          <span class="lbl">કેરેટ</span>
-          <div class="seg" id="karatSeg"></div>
+
+        <hr class="rule">
+
+        <div class="block">
+          <span class="lbl">સ્ટોન</span>
+          <div class="dias" id="diaList"></div>
+          <div class="adds">
+            <button type="button" class="add" id="addCvd">+ CVD ઉમેરો</button>
+            <button type="button" class="add" id="addMoi">+ મોઇસાનાઇટ ઉમેરો</button>
+          </div>
         </div>
-      </div>
 
-      <hr class="rule">
+        <hr class="rule">
 
-      <div class="block">
-        <span class="lbl">સ્ટોન</span>
-        <div class="dias" id="diaList"></div>
-        <div class="adds">
-          <button type="button" class="add" id="addCvd">+ CVD ઉમેરો</button>
-          <button type="button" class="add" id="addMoi">+ મોઇસાનાઇટ ઉમેરો</button>
+        <div class="field one">
+          <label for="shipping">શિપિંગ ખર્ચ (₹)</label>
+          <input id="shipping" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
         </div>
-      </div>
 
-      <hr class="rule">
+        <div class="tot" id="costBox"></div>
+      </section>
 
-      <div class="field one">
-        <label for="shipping">શિપિંગ ખર્ચ (₹)</label>
-        <input id="shipping" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
-      </div>
+      <section class="card panel" id="sellBox" aria-label="સેલિંગ પ્રાઇસનું વિભાજન"></section>
+    </div>
 
-      <div class="tot" id="costBox"></div>
-    </section>
-
-    <details class="card">
-      <summary>પ્યોરિટી % બદલો</summary>
-      <div class="pgrid" id="pgrid"></div>
-    </details>
-  </div>
-
-  <div class="col">
-    <section class="card" aria-labelledby="h-par">
-      <h2 class="sec" id="h-par">વેચાણ સેટિંગ</h2>
-      <p class="note">પ્રાઇસિંગ પેરામીટર. બધા બદલી શકાય અને યાદ રહે છે.</p>
-      <div class="grid2">
-        <div class="field">
-          <label for="pMargin">પ્રોફિટ માર્જિન (%)</label>
-          <input id="pMargin" type="number" inputmode="decimal" min="0" step="any">
+    <div class="col">
+      <section class="card" aria-labelledby="h-metal">
+        <h2 class="sec" id="h-metal">ધાતુ અને મજૂરી</h2>
+        <p class="note">ગોલ્ડ, ચાંદી અને ડોલરનો રેટ ઉપર હેડરમાં છે. બાકીની બધી વિગતો અહીં. બધું સચવાય છે.</p>
+        <div class="grid2">
+          <div class="field">
+            <label for="labourRate">મજૂરી (₹/ગ્રામ)</label>
+            <input id="labourRate" type="number" inputmode="decimal" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="pPremium">ભારતીય પ્રીમિયમ (%)</label>
+            <input id="pPremium" type="number" inputmode="decimal" min="0" step="any">
+          </div>
         </div>
-        <div class="field">
-          <label for="pFee">પ્લેટફોર્મ ફી (%)</label>
-          <input id="pFee" type="number" inputmode="decimal" min="0" step="any">
-        </div>
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label for="pDisc">પ્રોડક્ટ ડિસ્કાઉન્ટ (%)</label>
-          <input id="pDisc" type="number" inputmode="decimal" min="0" step="any">
-        </div>
-        <div class="field">
-          <label for="pCoupon">કુપન ડિસ્કાઉન્ટ (%)</label>
-          <input id="pCoupon" type="number" inputmode="decimal" min="0" step="any">
-        </div>
-      </div>
-      <div class="field one" style="margin-top:12px">
-        <label for="pCouponMax">મહત્તમ કુપન ($)</label>
-        <input id="pCouponMax" type="number" inputmode="decimal" min="0" step="any">
-      </div>
-      <p class="hint-line">કુપનનો પૂરો ખર્ચ સેલર ભોગવે છે (100%). પ્લેટફોર્મ ફી કુપન પહેલાની કિંમત (પ્રોડક્ટ ડિસ્કાઉન્ટ પછી) પર લાગે છે. આ બે નિયમ ફોર્મ્યુલામાં નક્કી છે, બદલાતા નથી. માર્જિન સેલર નેટ પર ગણાય છે: નફો ÷ સેલર નેટ.</p>
-      <hr class="rule">
-      <div class="field one">
-        <label for="manualCost">પડતર કિંમત ($) જાતે નાખો</label>
-        <input id="manualCost" type="number" inputmode="decimal" step="any" placeholder="ખાલી રાખો તો ઉપરની પડતર વપરાશે">
-      </div>
-    </section>
+        <p class="hint-line">લાઇવ રેટ આંતરરાષ્ટ્રીય બજારનો છે. ભારતમાં ઇમ્પોર્ટ ડ્યુટી, GST અને સ્થાનિક પ્રીમિયમ ઉમેરાય છે, એટલે ગોલ્ડ અને ચાંદીના રેટમાં આ % ઉમેરાય છે. 16% મેં 25 નવે. 2026 ના ગુજરાતના ₹12,688 સાથે મેળવીને મૂક્યું છે. તમારા સ્થાનિક રેટ સાથે મેળ ખાય ત્યાં સુધી બદલો. હેડરના ખાનામાં જાતે રેટ લખશો તો તે ખાનાનું ઓટો બંધ થશે, "ઓટો" બટનથી ફરી ચાલુ થશે. ચાંદીનો રેટ હાલ કોઈ ગણતરીમાં વપરાતો નથી.</p>
 
-    <div class="sticky" id="sellWrap"><div class="panel" id="sellBox"></div></div>
+        <hr class="rule">
+        <p class="grp">પ્યોરિટી (%)</p>
+        <div class="pgrid" id="pgrid"></div>
 
-    <div class="resetrow"><button type="button" class="mini" id="resetAll">સાચવેલું બધું ડિફોલ્ટ કરો</button></div>
+        <hr class="rule">
+        <p class="grp">સ્ટોન રેટ</p>
+        <div class="grid2">
+          <div class="field">
+            <label for="cvdRate">CVD ડાયમંડ (₹/કેરેટ)</label>
+            <input id="cvdRate" type="number" inputmode="decimal" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="moiRate">મોઇસાનાઇટ (₹/કેરેટ)</label>
+            <input id="moiRate" type="number" inputmode="decimal" min="0" step="any">
+          </div>
+        </div>
+        <p class="hint-line">CVD ₹14,000 અને મોઇસાનાઇટ ₹1,800 ફેન્સી શેપના હોલસેલ લિસ્ટિંગનો અંદાજ છે. તમારા પાર્ટીના રેટ પ્રમાણે બદલો.</p>
+      </section>
 
-    <details class="card" id="testBox">
-      <summary>ફોર્મ્યુલા ટેસ્ટ</summary>
-      <div id="testOut"></div>
-    </details>
+      <section class="card" aria-labelledby="h-par">
+        <h2 class="sec" id="h-par">વેચાણ સેટિંગ</h2>
+        <p class="note">પ્રાઇસિંગ પેરામીટર. બધા બદલી શકાય અને યાદ રહે છે.</p>
+        <div class="grid2">
+          <div class="field">
+            <label for="pMargin">પ્રોફિટ માર્જિન (%)</label>
+            <input id="pMargin" type="number" inputmode="decimal" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="pFee">પ્લેટફોર્મ ફી (%)</label>
+            <input id="pFee" type="number" inputmode="decimal" min="0" step="any">
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="pDisc">પ્રોડક્ટ ડિસ્કાઉન્ટ (%)</label>
+            <input id="pDisc" type="number" inputmode="decimal" min="0" step="any">
+          </div>
+          <div class="field">
+            <label for="pCoupon">કુપન ડિસ્કાઉન્ટ (%)</label>
+            <input id="pCoupon" type="number" inputmode="decimal" min="0" step="any">
+          </div>
+        </div>
+        <div class="field one" style="margin-top:12px">
+          <label for="pCouponMax">મહત્તમ કુપન ($)</label>
+          <input id="pCouponMax" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+        <p class="hint-line">કુપનનો પૂરો ખર્ચ સેલર ભોગવે છે (100%). પ્લેટફોર્મ ફી કુપન પહેલાની કિંમત (પ્રોડક્ટ ડિસ્કાઉન્ટ પછી) પર લાગે છે. આ બે નિયમ ફોર્મ્યુલામાં નક્કી છે, બદલાતા નથી. માર્જિન સેલર નેટ પર ગણાય છે: નફો ÷ સેલર નેટ.</p>
+        <hr class="rule">
+        <div class="field one">
+          <label for="manualCost">પડતર કિંમત ($) જાતે નાખો</label>
+          <input id="manualCost" type="number" inputmode="decimal" step="any" placeholder="ખાલી રાખો તો ઉપરની પડતર વપરાશે">
+        </div>
+      </section>
+
+      <div class="resetrow"><button type="button" class="mini" id="resetAll">સાચવેલું બધું ડિફોલ્ટ કરો</button></div>
+
+      <details class="card" id="testBox">
+        <summary>ફોર્મ્યુલા ટેસ્ટ</summary>
+        <div id="testOut"></div>
+      </details>
+    </div>
   </div>
 
   <section class="card about" aria-labelledby="h-about">
@@ -463,6 +450,7 @@ header > div { min-width: 0; }
     <p lang="en">Gold jewellery cost price and selling price calculator for INR and USD, with live gold, silver and USD/INR rates, profit margin, marketplace fee, discount and capped coupon.</p>
   </section>
 </main>
+
 
 <div class="bar" id="bar" aria-live="polite"></div>
 
@@ -506,16 +494,27 @@ window.PricingEngine = (function () {
     }
     var rawSellingPrice = preCouponPrice / (1 - config.productDiscount);
     var sellingPrice = Math.ceil((rawSellingPrice - 1e-10) * 100) / 100;
-    var priceAfterDiscount = sellingPrice * (1 - config.productDiscount);
+    var result = evaluateSellingPrice(sellingPrice, cost, config);
+    result.rawSellingPrice = rawSellingPrice;
+    return result;
+  }
+
+  /* Works forward from ANY listed price (the recommended one or a price typed by hand) and returns where the money goes. */
+  function evaluateSellingPrice(sellingPrice, productCost, config) {
+    var price = Number(sellingPrice);
+    var cost = Number(productCost);
+    if (!Number.isFinite(price) || price < 0 || !Number.isFinite(cost) || cost < 0) {
+      throw new Error("Invalid price or cost");
+    }
+    var priceAfterDiscount = price * (1 - config.productDiscount);
     var platformFee = priceAfterDiscount * config.platformFee;
     var coupon = Math.min(priceAfterDiscount * config.couponDiscount, config.couponMax);
     var sellerNet = priceAfterDiscount - platformFee - coupon;
     var profit = sellerNet - cost;
     return {
       productCost: cost,
-      sellingPrice: sellingPrice,
-      rawSellingPrice: rawSellingPrice,
-      productDiscountAmount: sellingPrice - priceAfterDiscount,
+      sellingPrice: price,
+      productDiscountAmount: price - priceAfterDiscount,
       priceBeforeCoupon: priceAfterDiscount,
       platformFee: platformFee,
       couponDiscount: coupon,
@@ -543,6 +542,15 @@ window.PricingEngine = (function () {
     { cost: 2000, expected: 3915.67 }
   ];
 
+  /* evaluateSellingPrice must agree with calculateSellingPrice, and the recommended price must be the lowest cent that still reaches the margin. */
+  function evalChecks(r, cost, config) {
+    var same = evaluateSellingPrice(r.sellingPrice, cost, config);
+    var oneCentLess = evaluateSellingPrice(r.sellingPrice - 0.01, cost, config);
+    return Math.abs(same.profit - r.profit) < 1e-9 &&
+      same.profitMargin >= config.profitMargin * 100 - 1e-7 &&
+      oneCentLess.profitMargin < config.profitMargin * 100;
+  }
+
   function runTests(config) {
     var eps = 1e-9;
     return TEST_CASES.map(function (t) {
@@ -556,7 +564,8 @@ window.PricingEngine = (function () {
         feePct: Math.abs(r.platformFee - r.priceBeforeCoupon * config.platformFee) < eps,
         margin: r.profitMargin >= config.profitMargin * 100 - 1e-7,
         roundedUp: r.sellingPrice >= r.rawSellingPrice - 1e-9 && r.sellingPrice - r.rawSellingPrice < 0.01,
-        reverse: back >= t.cost - 1e-9 && back - t.cost < 0.01
+        reverse: back >= t.cost - 1e-9 && back - t.cost < 0.01,
+        evaluate: evalChecks(r, t.cost, config)
       };
       var pass = Object.keys(checks).every(function (k) { return checks[k]; });
       return { cost: t.cost, expected: t.expected, got: r.sellingPrice, checks: checks, pass: pass };
@@ -567,6 +576,7 @@ window.PricingEngine = (function () {
     DEFAULT_CONFIG: DEFAULT_CONFIG,
     validateConfig: validateConfig,
     calculateSellingPrice: calculateSellingPrice,
+    evaluateSellingPrice: evaluateSellingPrice,
     reverseCost: reverseCost,
     runTests: runTests
   };
@@ -585,22 +595,23 @@ window.PricingEngine = (function () {
     moi: { name: "મોઇસાનાઇટ", color: "var(--moi)" }
   };
   var FIELD_IDS = ["fxRate", "goldRate", "silverRate", "labourRate", "cvdRate", "moiRate", "pPremium",
-    "pMargin", "pFee", "pDisc", "pCoupon", "pCouponMax", "pw", "shipping", "manualCost"];
+    "pMargin", "pFee", "pDisc", "pCoupon", "pCouponMax", "pw", "shipping", "manualCost", "sellPrice"];
   var AUTO_IDS = ["fxRate", "goldRate", "silverRate"];
   var DEFAULTS = {
     fxRate: "93", goldRate: "12688", silverRate: "148", labourRate: "800", cvdRate: "14000", moiRate: "1800", pPremium: "16",
     pMargin: String(D.profitMargin * 100), pFee: String(D.platformFee * 100), pDisc: String(D.productDiscount * 100),
     pCoupon: String(D.couponDiscount * 100), pCouponMax: String(D.couponMax),
-    pw: "5", shipping: "", manualCost: ""
+    pw: "5", shipping: "", manualCost: "", sellPrice: ""
   };
 
-  var purity, karat, dia, auto, live;
+  var purity, karat, dia, auto, live, priceManual;
   function defaultsState() {
     purity = { k10: 42, k14: 59, k18: 76 };
     karat = "k18";
     dia = [{ type: "cvd", ct: 0.5, rate: null }];
     auto = { fxRate: true, goldRate: true, silverRate: true };
     live = { fx: null, gold: null, silver: null, at: null };
+    priceManual = false;
   }
   defaultsState();
 
@@ -611,8 +622,8 @@ window.PricingEngine = (function () {
   }
   function z(v) { return v === null ? 0 : v; }
   function trim(n) { return n.toLocaleString("en-IN", { maximumFractionDigits: 3 }); }
-  function money(n) { return "₹ " + Math.round(n).toLocaleString("en-IN"); }
-  function usdFmt(n) { return "$ " + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function money(n) { var r = Math.round(n); return (r < 0 ? "− " : "") + "₹ " + Math.abs(r).toLocaleString("en-IN"); }
+  function usdFmt(n) { var r = Math.round(n * 100) / 100; return (r < 0 ? "− " : "") + "$ " + Math.abs(r).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function mvars(id) { return "--m:var(--" + id + ");--mh:var(--" + id + "-hi)"; }
   function fxNow() { var f = num($("fxRate").value); return f !== null && f > 0 ? f : null; }
   function usdOfInr(inr) { var f = fxNow(); return f === null ? "$ —" : usdFmt(inr / f); }
@@ -624,7 +635,7 @@ window.PricingEngine = (function () {
     try {
       var f = {};
       FIELD_IDS.forEach(function (id) { f[id] = $(id).value; });
-      localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, f: f, karat: karat, purity: purity, dia: dia, auto: auto, live: live }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, f: f, pm: priceManual, karat: karat, purity: purity, dia: dia, auto: auto, live: live }));
     } catch (e) {}
   }
   function loadState() {
@@ -639,6 +650,8 @@ window.PricingEngine = (function () {
       }
       $(id).value = v !== null ? v : DEFAULTS[id];
     });
+    priceManual = !!(s && s.pm === true) && $("sellPrice").value.trim() !== "";
+    if (!priceManual) $("sellPrice").value = "";
     if (!s) return;
     if (s.karat && purity[s.karat] !== undefined) karat = s.karat;
     if (s.purity) ["k10", "k14", "k18"].forEach(function (k) { if (s.purity[k] === null || typeof s.purity[k] === "number") purity[k] = s.purity[k]; });
@@ -700,10 +713,8 @@ window.PricingEngine = (function () {
     });
   }
   function renderSpot() {
-    var parts = [];
-    if (live.gold) parts.push("ગોલ્ડ $ " + live.gold.toLocaleString("en-US", { maximumFractionDigits: 2 }) + "/oz");
-    if (live.silver) parts.push("ચાંદી $ " + live.silver.toLocaleString("en-US", { maximumFractionDigits: 2 }) + "/oz");
-    $("liveSpot").textContent = parts.join(" · ");
+    $("goldCap").textContent = live.gold ? "$ " + live.gold.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " / oz" : "";
+    $("silverCap").textContent = live.silver ? "$ " + live.silver.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " / oz" : "";
   }
   function setStatus(kind, text) {
     $("liveDot").className = "ldot " + kind;
@@ -741,10 +752,7 @@ window.PricingEngine = (function () {
 
   function renderFx() {
     var f = fxNow();
-    $("fxEq").innerHTML = f === null
-      ? "રેટ નાખો"
-      : "$ 1 = ₹ " + f.toLocaleString("en-IN", { maximumFractionDigits: 4 }) +
-        "<small>₹ 1,000 = $ " + (1000 / f).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "</small>";
+    $("fxEq").textContent = f === null ? "રેટ નાખો" : "₹ 1,000 = $ " + (1000 / f).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   /* ---------- stones ---------- */
@@ -845,7 +853,7 @@ window.PricingEngine = (function () {
   function renderCost(c) {
     var r = rowsHtml(c.parts, c.total, inrCell);
     $("costBox").innerHTML =
-      '<div class="lab">પડતર કિંમત</div><div class="grand">' + money(c.total) + '</div>' +
+      '<div class="lab">ખર્ચનું વિભાજન</div><div class="grand">' + money(c.total) + '</div>' +
       '<div class="usd">' + usdOfInr(c.total) + '</div><div class="stack">' + r.stackInner + "</div><div>" + r.list + "</div>" +
       (c.miss.length ? '<div class="missing">નાખવાનું બાકી: ' + c.miss.join(", ") + "</div>" : "");
   }
@@ -865,50 +873,106 @@ window.PricingEngine = (function () {
 
   function setBar(price, rightHtml) {
     $("bar").innerHTML =
-      '<div><div class="b-l">લિસ્ટ સેલિંગ પ્રાઇસ</div><div class="b-p">' + price + "</div></div>" +
+      '<div><div class="b-l">સેલિંગ પ્રાઇસ</div><div class="b-p">' + price + "</div></div>" +
       '<div class="b-r">' + rightHtml + "</div>";
   }
 
-  function renderSell(c) {
-    var box = $("sellBox");
+  /* Fills the three answer cards (cost, selling price, profit), the breakdown and the phone bar. */
+  function renderResults(c) {
     var cfg = readConfig();
     var errs = PE.validateConfig(cfg);
     var f = fxNow();
+    var pct = function (x) { return trim(Math.round(x * 10000) / 100); };
 
+    /* 1. product cost in USD: typed by hand, or INR cost divided by the dollar rate */
     var rawManual = $("manualCost").value.trim();
     var usingManual = rawManual !== "";
-    var costUsd;
-    function fail(msg) {
-      box.innerHTML = '<div class="p-lab">લિસ્ટ સેલિંગ પ્રાઇસ</div><div class="p-price">$ —</div><div class="warn" style="margin-top:8px">' + msg + "</div>";
-      setBar("$ —", "ઇનપુટ તપાસો");
-    }
+    var costUsd = null, problem = "";
     if (usingManual) {
       costUsd = Number(rawManual.replace(",", "."));
-      if (!Number.isFinite(costUsd) || costUsd < 0) { fail("પડતર કિંમત માન્ય નથી. 0 કે વધુ સંખ્યા નાખો."); return; }
+      if (!isFinite(costUsd) || costUsd < 0) { costUsd = null; problem = "પડતર કિંમત માન્ય નથી. 0 કે વધુ સંખ્યા નાખો."; }
+    } else if (f === null) {
+      problem = "ઉપર હેડરમાં ડોલર રેટ નાખો";
     } else {
-      if (f === null) { fail("ઉપર ડોલર રેટ નાખો"); return; }
       costUsd = c.total / f;
     }
-    if (errs.length) { fail(errs.join("<br>")); return; }
+    if (!problem && errs.length) problem = errs.join("<br>");
 
-    var r = PE.calculateSellingPrice(costUsd, cfg);
+    var cMain = usingManual && costUsd !== null ? usdFmt(costUsd) : money(c.total);
+    var cSub = usingManual && costUsd !== null ? (f === null ? "" : money(costUsd * f)) : usdOfInr(c.total);
+    $("kCost").innerHTML =
+      '<div class="k-l"><span class="k-n">1</span>પ્રોડક્ટ મેકિંગ ખર્ચ' + (usingManual ? '<span class="k-badge man">જાતે</span>' : "") + "</div>" +
+      '<div class="k-v">' + cMain + '</div><div class="k-s">' + cSub + "</div>" +
+      '<div class="k-note">' + (!usingManual && c.miss.length ? "નાખવાનું બાકી: " + c.miss.join(", ") : "ગોલ્ડ + મજૂરી + સ્ટોન + શિપિંગ") + "</div>";
+
+    if (problem) {
+      $("priceBadge").textContent = "";
+      $("priceSub").textContent = "";
+      $("priceHint").innerHTML = '<span class="warn">' + problem + "</span>";
+      $("kProfit").innerHTML = '<div class="k-l"><span class="k-n">3</span>નફો (પ્રોફિટ)</div><div class="k-v">$ —</div>';
+      $("sellBox").innerHTML = '<div class="warn">' + problem + "</div>";
+      setBar("$ —", "ઇનપુટ તપાસો");
+      return;
+    }
+
+    /* 2. the price: recommended by the engine, or typed by hand and evaluated */
+    var rec = PE.calculateSellingPrice(costUsd, cfg);
+    var inp = $("sellPrice");
+    var P = rec.sellingPrice, priceBad = false;
+    if (priceManual) {
+      var typed = num(inp.value);
+      if (typed === null) priceBad = true; else P = typed;
+    } else if (!(document.activeElement === inp && inp.value === "")) {
+      inp.value = P.toFixed(2);
+    }
+    var r = PE.evaluateSellingPrice(P, costUsd, cfg);
+    var manualOn = priceManual && !priceBad;
+
+    $("priceBadge").textContent = manualOn ? "જાતે" : "ભલામણ";
+    $("priceBadge").className = "k-badge" + (manualOn ? " man" : "");
+    $("priceSub").textContent = f === null ? "" : money(P * f);
+    if (priceBad) {
+      $("priceHint").innerHTML = '<span class="warn">કિંમત 0 કે વધુ સંખ્યા નાખો.</span> હાલ ભલામણ કરેલી કિંમતથી ગણતરી બતાવી છે.';
+    } else if (priceManual) {
+      $("priceHint").innerHTML = "ભલામણ કરેલી કિંમત <b>" + usdFmt(rec.sellingPrice) + "</b> (" + pct(cfg.profitMargin) + '% માર્જિન)<br>' +
+        '<button type="button" class="linkbtn" data-reset="1">ભલામણ કરેલી કિંમત પાછી મૂકો</button>';
+    } else {
+      $("priceHint").textContent = "ફી, ડિસ્કાઉન્ટ અને કુપન પછી " + pct(cfg.profitMargin) + "% માર્જિન મળે એવી ઓછામાં ઓછી કિંમત. અંદાજ ચકાસવા જાતે કિંમત લખો.";
+    }
+
+    /* 3. profit */
+    var tgt = cfg.profitMargin * 100;
+    var mrg = r.profitMargin;
+    var loss = r.profit < 0;
+    var verdict;
+    if (loss) verdict = '<span class="neg">નુકસાન થાય છે</span>';
+    else if (mrg + 0.005 >= tgt) verdict = '<span class="pos">✓ ટાર્ગેટ ' + trim(tgt) + "% પહોંચ્યો</span>";
+    else verdict = '<span class="neg">ટાર્ગેટ ' + trim(tgt) + "% થી " + (tgt - mrg).toFixed(2) + "% ઓછું</span>";
+    $("kProfit").innerHTML =
+      '<div class="k-l"><span class="k-n">3</span>નફો (પ્રોફિટ)</div>' +
+      '<div class="k-v ' + (loss ? "neg" : "pos") + '">' + usdFmt(r.profit) + "</div>" +
+      '<div class="k-s">' + (f === null ? "" : money(r.profit * f)) + "</div>" +
+      '<div class="k-note">માર્જિન <b>' + mrg.toFixed(2) + "%</b> (નફો ÷ સેલર નેટ)" +
+      (costUsd > 0 ? " · પડતર પર <b>" + (r.profit / costUsd * 100).toFixed(1) + "%</b>" : "") + "<br>" + verdict + "</div>";
+
+    /* breakdown */
     var capped = cfg.couponMax > 0 && r.priceBeforeCoupon * cfg.couponDiscount > cfg.couponMax;
-    var pct = function (x) { return trim(Math.round(x * 10000) / 100); };
-    var mrg = (Math.round(r.profitMargin * 100) / 100).toFixed(2);
-
     var parts = [
-      { c: "var(--p-cost)", name: "પડતર કિંમત", meta: usingManual ? "જાતે નાખેલી" : "ઉપરની ગણતરીમાંથી", amt: r.productCost },
-      { c: "var(--p-profit)", name: "નફો", meta: "સેલર નેટ પર " + mrg + "%", amt: r.profit },
-      { c: "var(--p-fee)", name: "પ્લેટફોર્મ ફી " + pct(cfg.platformFee) + "%", meta: "કુપન પહેલાની કિંમત પર", amt: r.platformFee },
-      { c: "var(--p-coupon)", name: "કુપન", meta: capped ? "મર્યાદા $ " + trim(cfg.couponMax) : pct(cfg.couponDiscount) + "% (સેલર ભોગવે)", amt: r.couponDiscount }
+      { c: "var(--c-gold)", name: "પડતર કિંમત", meta: usingManual ? "જાતે નાખેલી" : "ઉપરની ગણતરીમાંથી", amt: r.productCost },
+      { c: "var(--accent)", name: loss ? "નુકસાન" : "નફો", meta: "સેલર નેટ પર " + mrg.toFixed(2) + "%", amt: r.profit },
+      { c: "var(--taupe)", name: "પ્લેટફોર્મ ફી " + pct(cfg.platformFee) + "%", meta: "કુપન પહેલાની કિંમત પર", amt: r.platformFee },
+      { c: "var(--dia)", name: "કુપન", meta: capped ? "મર્યાદા $ " + trim(cfg.couponMax) : pct(cfg.couponDiscount) + "% (સેલર ભોગવે)", amt: r.couponDiscount }
     ];
-    var b = rowsHtml(parts, r.priceBeforeCoupon, usdCell);
+    var total = 0;
+    parts.forEach(function (x) { total += Math.max(x.amt, 0); });
+    var b = rowsHtml(parts, total, usdCell);
     var chip = capped ? '<span class="chip">કુપન મર્યાદાએ</span>' : "";
+    var cfg0 = { profitMargin: 0, platformFee: cfg.platformFee, productDiscount: cfg.productDiscount, couponDiscount: cfg.couponDiscount, couponMax: cfg.couponMax };
+    var be = PE.calculateSellingPrice(costUsd, cfg0).sellingPrice;
 
-    box.innerHTML =
-      '<div class="p-lab">લિસ્ટ સેલિંગ પ્રાઇસ</div>' +
-      '<div class="p-price">' + usdFmt(r.sellingPrice) + "</div>" +
-      (f === null ? "" : '<div class="p-sub">' + money(r.sellingPrice * f) + "</div>") +
+    $("sellBox").innerHTML =
+      '<div class="p-top"><div><div class="p-lab">ગણતરીનું વિભાજન · લિસ્ટ કિંમત</div><div class="p-price">' + usdFmt(r.sellingPrice) + "</div></div>" +
+      '<div class="bamt">' + (f === null ? "" : money(r.sellingPrice * f)) + "</div></div>" +
       '<div class="p-flow">' +
       '<div class="brow plain"><span class="bdot"></span><div class="bname">પ્રોડક્ટ ડિસ્કાઉન્ટ ' + pct(cfg.productDiscount) + '%</div><div class="bamt">− ' + usdCell(r.productDiscountAmount) + "</div></div>" +
       '<div class="brow plain"><span class="bdot"></span><div><div class="bname">ડિસ્કાઉન્ટ પછીની કિંમત' + chip + '</div><div class="bmeta">ગ્રાહક કુપન પહેલાં આટલું જુએ છે</div></div><div class="bamt">' + usdCell(r.priceBeforeCoupon) + "</div></div>" +
@@ -917,18 +981,17 @@ window.PricingEngine = (function () {
       "<div>" + b.list + "</div>" +
       '<div class="stats">' +
       '<div class="stat"><div class="s-l">સેલર નેટ</div><div class="s-v">' + usdFmt(r.sellerNet) + "</div>" + (f === null ? "" : '<div class="s-s">' + money(r.sellerNet * f) + "</div>") + "</div>" +
-      '<div class="stat"><div class="s-l">અસલી નફો</div><div class="s-v pos">' + usdFmt(r.profit) + "</div>" + (f === null ? "" : '<div class="s-s">' + money(r.profit * f) + "</div>") + "</div>" +
-      '<div class="stat"><div class="s-l">પ્રોફિટ માર્જિન</div><div class="s-v pos">' + mrg + '%</div><div class="s-s">નફો ÷ નેટ</div></div>' +
-      "</div>" +
-      (!usingManual && c.miss.length ? '<div class="missing">પડતર માટે બાકી: ' + c.miss.join(", ") + "</div>" : "");
+      '<div class="stat"><div class="s-l">પ્રોફિટ માર્જિન</div><div class="s-v' + (loss ? " neg" : "") + '">' + mrg.toFixed(2) + '%</div><div class="s-s">નફો ÷ નેટ</div></div>' +
+      '<div class="stat"><div class="s-l">બ્રેક-ઇવન કિંમત</div><div class="s-v">' + usdFmt(be) + '</div><div class="s-s">આનાથી નીચે નુકસાન</div></div>' +
+      "</div>";
 
-    setBar(usdFmt(r.sellingPrice), "નેટ " + usdFmt(r.sellerNet) + "<br>નફો <b>" + usdFmt(r.profit) + " · " + mrg + "%</b>");
+    setBar(usdFmt(r.sellingPrice), "નેટ " + usdFmt(r.sellerNet) + '<br>નફો <b class="' + (loss ? "neg" : "") + '">' + usdFmt(r.profit) + " · " + mrg.toFixed(2) + "%</b>");
   }
 
   /* ---------- self-test ---------- */
   var CHECK_LABELS = {
     price: "અપેક્ષિત કિંમત", couponCap: "કુપન મર્યાદાથી વધુ નહીં", couponPct: "કુપન = ડિસ્કાઉન્ટ પછીની કિંમતનું % (મર્યાદા સુધી)",
-    feePct: "ફી = કુપન પહેલાની કિંમતનું %", margin: "માર્જિન ઓછામાં ઓછું નક્કી કરેલું", roundedUp: "કિંમત 2 દશાંશે ઉપર ગોળ", reverse: "રિવર્સ ગણતરીથી પડતર મળે છે"
+    feePct: "ફી = કુપન પહેલાની કિંમતનું %", evaluate: "જાતે કિંમતની ગણતરી મેળ ખાય છે, અને એક સેન્ટ ઓછી કિંમતે માર્જિન ઓછું પડે છે", margin: "માર્જિન ઓછામાં ઓછું નક્કી કરેલું", roundedUp: "કિંમત 2 દશાંશે ઉપર ગોળ", reverse: "રિવર્સ ગણતરીથી પડતર મળે છે"
   };
   function renderTests() {
     var res = PE.runTests(D);
@@ -969,7 +1032,7 @@ window.PricingEngine = (function () {
     renderFx();
     var c = computeCost();
     renderCost(c);
-    renderSell(c);
+    renderResults(c);
     saveState();
   }
 
@@ -1012,6 +1075,7 @@ window.PricingEngine = (function () {
 
   FIELD_IDS.forEach(function (id) {
     $(id).addEventListener("input", function () {
+      if (id === "sellPrice") { priceManual = $(id).value.trim() !== ""; update(); return; }
       if (AUTO_IDS.indexOf(id) !== -1) { auto[id] = false; }
       if (id === "fxRate" || id === "pPremium") applyLive();
       else renderAutoTags();
@@ -1027,7 +1091,31 @@ window.PricingEngine = (function () {
       update();
     });
   });
+  $("sellPrice").addEventListener("blur", function () { if (!priceManual) update(); });
+  $("priceHint").addEventListener("click", function (e) {
+    if (!e.target.closest("button[data-reset]")) return;
+    priceManual = false;
+    $("sellPrice").value = "";
+    update();
+  });
   $("liveRefresh").addEventListener("click", refreshLive);
+
+  var THEMES = ["ruby", "mono", "saffron"];
+  function setTheme(t, save) {
+    if (THEMES.indexOf(t) === -1) t = "ruby";
+    document.documentElement.setAttribute("data-theme", t);
+    Array.prototype.forEach.call(document.querySelectorAll(".sw"), function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-th") === t));
+    });
+    if (save) { try { localStorage.setItem("gc-theme", t); } catch (e) {} }
+  }
+  $("themes").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-th]");
+    if (b) setTheme(b.getAttribute("data-th"), true);
+  });
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem("gc-theme"); } catch (e) {}
+  setTheme(savedTheme, false);
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && Date.now() - lastTry > 2 * 60 * 1000) refreshLive();
   });
@@ -1071,17 +1159,17 @@ window.PricingEngine = (function () {
 (function () {
   var SEEN_KEY = "gc-tour-seen";
   var STEPS = [
-    { title: "ભાવતોલમાં સ્વાગત છે", body: "આ કેલ્ક્યુલેટર ત્રણ સ્ટેપમાં કામ કરે છે: <b>1. રેટ</b> નાખો, <b>2. પડતર કિંમત</b> કાઢો, <b>3. લિસ્ટ સેલિંગ પ્રાઇસ</b> મેળવો. આ માર્ગદર્શન 1 મિનિટનું છે." },
-    { sel: ".live", title: "લાઇવ રેટ", body: "ગોલ્ડ, ચાંદી અને ડોલરનો રેટ <b>આપોઆપ</b> આવે છે. લીલું ટપકું એટલે રેટ અપડેટ થયો. લાલ હોય તો સાચવેલો જૂનો રેટ વપરાય છે, <b>↻ અપડેટ</b> દબાવો." },
-    { sel: "#goldRate", up: ".field", title: "24K ગોલ્ડ રેટ", body: "તમારા જ્વેલરનો રેટ અલગ હોય તો અહીં <b>જાતે લખો</b>. ખાનું \"જાતે\" થઈ જશે અને ઓટો તેને બદલશે નહીં. ફરી લાઇવ કરવા \"ઓટો\" દબાવો." },
-    { sel: "#pPremium", up: ".field", title: "ભારતીય પ્રીમિયમ", body: "લાઇવ રેટ આંતરરાષ્ટ્રીય છે. ભારતમાં ડ્યુટી અને GST ઉમેરાય છે. આ % એવો રાખો કે <b>ગોલ્ડ રેટ તમારા સ્થાનિક રેટ જેટલો</b> આવે." },
-    { sel: "#labourRate", up: ".field", title: "મજૂરી રેટ", body: "પ્રતિ ગ્રામ મજૂરી. ઘરેણાંના વજન પર લાગે છે. નીચે CVD અને મોઇસાનાઇટનો ડિફોલ્ટ રેટ પણ છે, તમારા <b>સપ્લાયરનો રેટ</b> નાખજો." },
-    { sel: "#karatSeg", up: ".block", title: "વજન અને કેરેટ", body: "ઘરેણાંનું વજન ગ્રામમાં નાખો અને 10K, 14K કે 18K પસંદ કરો. <b>પ્યોર ગોલ્ડ = વજન × પ્યોરિટી %</b>, અને ગોલ્ડનો ખર્ચ એના પર ગણાય છે." },
-    { sel: "#diaList", up: ".block", title: "સ્ટોન", body: "CVD કે મોઇસાનાઇટ પસંદ કરો અને કેરેટ નાખો. ખાસ રેટ ન લખો તો ઉપરનો ડિફોલ્ટ રેટ લાગશે. <b>+ બટનથી</b> વધુ સ્ટોન ઉમેરી શકાય." },
-    { sel: "#costBox", title: "પડતર કિંમત", body: "ગોલ્ડ + મજૂરી + સ્ટોન + શિપિંગ, એટલે <b>તમારે ખરેખર ખર્ચવાની રકમ</b>. શિપિંગ ખર્ચ ઉપરના ખાનામાં નાખો." },
-    { sel: "#h-par", up: "section", title: "વેચાણ સેટિંગ", body: "<b>માર્જિન</b> એટલે નફો કેટલો જોઈએ. પ્લેટફોર્મ ફી, ડિસ્કાઉન્ટ અને કુપન તમારા માર્કેટપ્લેસ પ્રમાણે નાખો. બદલશો તો ભાવ તરત બદલાશે." },
-    { sel: "#sellBox", title: "લિસ્ટ સેલિંગ પ્રાઇસ", body: "આ કિંમત માર્કેટપ્લેસ પર <b>લિસ્ટ કરો</b>. ડિસ્કાઉન્ટ, ફી અને કુપન પછી પણ તમને નક્કી કરેલો નફો મળે એ રીતે ગણેલી છે. નીચે સેલર નેટ અને નફો દેખાય છે." },
-    { title: "બસ, તૈયાર", body: "તમે નાખેલી બધી માહિતી <b>આપોઆપ સચવાય</b> છે, એટલે રિફ્રેશ પછી પણ રહેશે. આ માર્ગદર્શન ફરી જોવા ઉપર જમણે <b>? માર્ગદર્શન</b> દબાવો." }
+    { title: "ભાવતોલમાં સ્વાગત છે", body: "ઉપર ત્રણ જવાબ દેખાય છે: <b>1. મેકિંગ ખર્ચ</b>, <b>2. સેલિંગ પ્રાઇસ</b> અને <b>3. નફો</b>. સેલિંગ પ્રાઇસ તમે <b>જાતે બદલી શકો</b>, એટલે નફો તરત ફરી ગણાય. આ માર્ગદર્શન 1 મિનિટનું છે." },
+    { sel: "#rates", title: "હેડરમાં રેટ", body: "ડોલર, 24K ગોલ્ડ અને ચાંદીનો રેટ <b>આપોઆપ</b> આવે છે. તમારા રેટ અલગ હોય તો ખાનામાં <b>જાતે લખો</b>, ખાનું \"જાતે\" થશે. ફરી લાઇવ કરવા \"ઓટો\" દબાવો." },
+    { sel: "#kCost", title: "1. મેકિંગ ખર્ચ", body: "ગોલ્ડ + મજૂરી + સ્ટોન + શિપિંગ, એટલે <b>તમારે ખરેખર ખર્ચવાની રકમ</b>. રૂપિયામાં મોટું અને ડોલર નીચે દેખાય છે." },
+    { sel: "#sellPrice", up: ".kpi", title: "2. સેલિંગ પ્રાઇસ (બદલી શકાય)", body: "શરૂઆતમાં અહીં <b>ભલામણ કરેલી કિંમત</b> હોય છે. તમે અંદાજે કોઈ પણ કિંમત લખો તો <b>નફો અને બધું ફરી ગણાઈ જશે</b>. ભલામણ પર પાછા જવા \"પાછી મૂકો\" દબાવો." },
+    { sel: "#kProfit", title: "3. નફો", body: "આ કિંમતે ફી, ડિસ્કાઉન્ટ અને કુપન પછી <b>કેટલો નફો</b> વધે છે અને માર્જિન કેટલું છે. ટાર્ગેટથી ઓછું હોય તો ખબર પડી જાય." },
+    { sel: "#karatSeg", up: ".block", title: "વજન અને કેરેટ", body: "ઘરેણાંનું વજન ગ્રામમાં નાખો અને 10K, 14K કે 18K પસંદ કરો. <b>પ્યોર ગોલ્ડ = વજન × પ્યોરિટી %</b>." },
+    { sel: "#diaList", up: ".block", title: "સ્ટોન", body: "CVD કે મોઇસાનાઇટ પસંદ કરો અને કેરેટ નાખો. ખાસ રેટ ન લખો તો ડિફોલ્ટ રેટ લાગશે. <b>+ બટનથી</b> વધુ સ્ટોન ઉમેરી શકાય." },
+    { sel: "#h-metal", up: "section", title: "ધાતુ અને મજૂરી", body: "<b>મજૂરી, ભારતીય પ્રીમિયમ, પ્યોરિટી % અને સ્ટોન રેટ</b> બધું અહીં એક જગ્યાએ છે. તમારા સપ્લાયરના રેટ પ્રમાણે બદલો." },
+    { sel: "#h-par", up: "section", title: "વેચાણ સેટિંગ", body: "<b>માર્જિન</b> એટલે નફો કેટલો જોઈએ. પ્લેટફોર્મ ફી, ડિસ્કાઉન્ટ અને કુપન તમારા માર્કેટપ્લેસ પ્રમાણે નાખો. બદલશો તો બધું તરત બદલાશે." },
+    { sel: "#sellBox", title: "ગણતરીનું વિભાજન", body: "કિંમતમાંથી ડિસ્કાઉન્ટ, ફી અને કુપન કેટલું જાય છે, અને <b>બ્રેક-ઇવન કિંમત</b> (આનાથી નીચે નુકસાન) અહીં દેખાય છે." },
+    { title: "બસ, તૈયાર", body: "તમે નાખેલી બધી માહિતી <b>આપોઆપ સચવાય</b> છે. ઉપર જમણે રંગના ટપકાંથી <b>થીમ બદલી</b> શકો, અને <b>? માર્ગદર્શન</b> થી આ ફરી જોઈ શકો." }
   ];
 
   var root, back, spot, card, idx = 0, isOpen = false, lastFocus = null, raf = 0;
