@@ -128,7 +128,8 @@ The page also has a built-in "Formula test" panel at the bottom that runs the sa
 - One file, no build tooling, no frameworks. Plain JS (ES5-style `var` and function expressions are used throughout), keep it that way unless asked.
 - Reuse the existing helper functions (`num`, `money`, `usdFmt`, `rowsHtml`, `usdCell`, `costCell`); do not duplicate formatting logic.
 - Handle empty, zero, negative and invalid input explicitly. `num()` returns `null` for anything that is not a non-negative number.
-- Currency: rupees rounded to whole numbers, dollars always two decimals, listed price rounded up to the cent.
+- Currency: all figures shown as whole numbers (rupees and dollars). The suggested price is the engine's cent-exact price rounded UP to the next whole dollar, so the margin never drops below target. Only the Formula test panel shows cents (`usdFmt2`); the engine itself stays cent-exact.
+- A typed selling price is a what-if for one piece: it is never saved, and it resets to the suggested price whenever weight, shipping, karat, stones or the cost override change (`pieceSig` in `update`).
 - Respect `prefers-reduced-motion` and keep keyboard focus visible. Keep the layout working at 400px width with no horizontal scroll.
 
 ## Working with the owner

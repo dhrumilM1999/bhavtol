@@ -653,7 +653,7 @@ window.PricingEngine = (function () {
     pw: "5", shipping: "", manualCost: "", sellPrice: ""
   };
 
-  var purity, karat, dia, auto, live, priceManual;
+  var purity, karat, dia, auto, live, priceManual, lastSig = null;
   function defaultsState() {
     purity = { k10: 42, k14: 59, k18: 76 };
     karat = "k18";
@@ -672,7 +672,8 @@ window.PricingEngine = (function () {
   function z(v) { return v === null ? 0 : v; }
   function trim(n) { return n.toLocaleString("en-IN", { maximumFractionDigits: 3 }); }
   function money(n) { var r = Math.round(n); return (r < 0 ? "− " : "") + "₹ " + Math.abs(r).toLocaleString("en-IN"); }
-  function usdFmt(n) { var r = Math.round(n * 100) / 100; return (r < 0 ? "− " : "") + "$ " + Math.abs(r).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function usdFmt(n) { var r = Math.round(n); return (r < 0 ? "− " : "") + "$ " + Math.abs(r).toLocaleString("en-US"); }
+  function usdFmt2(n) { var r = Math.round(n * 100) / 100; return (r < 0 ? "− " : "") + "$ " + Math.abs(r).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function mvars(id) { return "--m:var(--" + id + ");--mh:var(--" + id + "-hi)"; }
   function fxNow() { var f = num($("fxRate").value); return f !== null && f > 0 ? f : null; }
   function usdOfInr(inr) { var f = fxNow(); return f === null ? "$ —" : usdFmt(inr / f); }
@@ -684,7 +685,7 @@ window.PricingEngine = (function () {
     try {
       var f = {};
       FIELD_IDS.forEach(function (id) { f[id] = $(id).value; });
-      localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, f: f, pm: priceManual, karat: karat, purity: purity, dia: dia, auto: auto, live: live }));
+      localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, f: f, karat: karat, purity: purity, dia: dia, auto: auto, live: live }));
     } catch (e) {}
   }
   function loadState() {
@@ -699,8 +700,8 @@ window.PricingEngine = (function () {
       }
       $(id).value = v !== null ? v : DEFAULTS[id];
     });
-    priceManual = !!(s && s.pm === true) && $("sellPrice").value.trim() !== "";
-    if (!priceManual) $("sellPrice").value = "";
+    priceManual = false;   /* a typed what-if price is never restored; every visit starts from the suggested price */
+    $("sellPrice").value = "";
     if (!s) return;
     if (s.karat && purity[s.karat] !== undefined) karat = s.karat;
     if (s.purity) ["k10", "k14", "k18"].forEach(function (k) { if (s.purity[k] === null || typeof s.purity[k] === "number") purity[k] = s.purity[k]; });
@@ -968,12 +969,13 @@ window.PricingEngine = (function () {
     /* 2. the price: recommended by the engine, or typed by hand and evaluated */
     var rec = PE.calculateSellingPrice(costUsd, cfg);
     var inp = $("sellPrice");
-    var P = rec.sellingPrice, priceBad = false;
+    var recP = Math.ceil(rec.sellingPrice - 1e-9);   /* whole dollars, rounded UP so the margin is never below target */
+    var P = recP, priceBad = false;
     if (priceManual) {
       var typed = num(inp.value);
       if (typed === null) priceBad = true; else P = typed;
     } else if (!(document.activeElement === inp && inp.value === "")) {
-      inp.value = P.toFixed(2);
+      inp.value = String(P);
     }
     var r = PE.evaluateSellingPrice(P, costUsd, cfg);
     var manualOn = priceManual && !priceBad;
@@ -984,7 +986,7 @@ window.PricingEngine = (function () {
     if (priceBad) {
       $("priceHint").innerHTML = '<span class="warn">Enter a price of 0 or more.</span> Showing the calculation for the suggested price for now.';
     } else if (priceManual) {
-      $("priceHint").innerHTML = "Suggested price <b>" + usdFmt(rec.sellingPrice) + "</b> (" + pct(cfg.profitMargin) + '% margin)<br>' +
+      $("priceHint").innerHTML = "Suggested price <b>" + usdFmt(recP) + "</b> (" + pct(cfg.profitMargin) + '% margin)<br>' +
         '<button type="button" class="linkbtn" data-reset="1">Restore suggested price</button>';
     } else {
       $("priceHint").textContent = "Suggested for " + pct(cfg.profitMargin) + "% margin. Type your own price to test it.";
@@ -997,19 +999,19 @@ window.PricingEngine = (function () {
     var verdict;
     if (loss) verdict = '<span class="neg">Selling at a loss</span>';
     else if (mrg + 0.005 >= tgt) verdict = '<span class="pos">✓ Target ' + trim(tgt) + "% reached</span>";
-    else verdict = '<span class="neg">Below target ' + trim(tgt) + "% by " + (tgt - mrg).toFixed(2) + "%</span>";
+    else verdict = '<span class="neg">Below target ' + trim(tgt) + "% by " + (tgt - mrg).toFixed(1) + "%</span>";
     $("kProfit").innerHTML =
       '<div class="k-l">Profit</div>' +
       '<div class="k-v ' + (loss ? "neg" : "pos") + '">' + usdFmt(r.profit) + "</div>" +
       '<div class="k-s">' + (f === null ? "" : money(r.profit * f)) + "</div>" +
-      '<div class="k-note">Margin <b>' + mrg.toFixed(2) + "%</b> (profit ÷ seller net)" +
-      (costUsd > 0 ? " · on cost <b>" + (r.profit / costUsd * 100).toFixed(1) + "%</b>" : "") + "<br>" + verdict + "</div>";
+      '<div class="k-note">Margin <b>' + mrg.toFixed(1) + "%</b> (profit ÷ seller net)" +
+      (costUsd > 0 ? " · on cost <b>" + (r.profit / costUsd * 100).toFixed(0) + "%</b>" : "") + "<br>" + verdict + "</div>";
 
     /* breakdown */
     var capped = cfg.couponMax > 0 && r.priceBeforeCoupon * cfg.couponDiscount > cfg.couponMax;
     var parts = [
       { c: "var(--c-gold)", name: "Product cost", meta: usingManual ? "entered manually" : "from the calculation above", amt: r.productCost },
-      { c: "var(--accent)", name: loss ? "Loss" : "Profit", meta: "of seller net: " + mrg.toFixed(2) + "%", amt: r.profit },
+      { c: "var(--accent)", name: loss ? "Loss" : "Profit", meta: "of seller net: " + mrg.toFixed(1) + "%", amt: r.profit },
       { c: "var(--taupe)", name: "Platform fee " + pct(cfg.platformFee) + "%", meta: "on the price before coupon", amt: r.platformFee },
       { c: "var(--dia)", name: "Coupon", meta: capped ? "capped at $ " + trim(cfg.couponMax) : pct(cfg.couponDiscount) + "% (paid by seller)", amt: r.couponDiscount }
     ];
@@ -1018,7 +1020,7 @@ window.PricingEngine = (function () {
     var b = rowsHtml(parts, total, usdCell);
     var chip = capped ? '<span class="chip">Coupon capped</span>' : "";
     var cfg0 = { profitMargin: 0, platformFee: cfg.platformFee, productDiscount: cfg.productDiscount, couponDiscount: cfg.couponDiscount, couponMax: cfg.couponMax };
-    var be = PE.calculateSellingPrice(costUsd, cfg0).sellingPrice;
+    var be = Math.ceil(PE.calculateSellingPrice(costUsd, cfg0).sellingPrice - 1e-9);
 
     $("sellBox").innerHTML =
       '<div class="p-top"><div><div class="p-lab">Breakdown · listed price</div><div class="p-price">' + usdFmt(r.sellingPrice) + "</div></div>" +
@@ -1033,10 +1035,10 @@ window.PricingEngine = (function () {
     $("checkBox").innerHTML =
       '<div class="chk"><div class="chk-t">Margin check</div>' +
       '<div class="kv"><span>Seller net</span><b>' + usdFmt(r.sellerNet) + (f === null ? "" : "<small>" + money(r.sellerNet * f) + "</small>") + "</b></div>" +
-      '<div class="kv"><span>Profit margin (profit ÷ net)</span><b class="' + (loss ? "neg" : "") + '">' + mrg.toFixed(2) + "%</b></div>" +
+      '<div class="kv"><span>Profit margin (profit ÷ net)</span><b class="' + (loss ? "neg" : "") + '">' + mrg.toFixed(1) + "%</b></div>" +
       '<div class="kv"><span>Break-even price (below this is a loss)</span><b>' + usdFmt(be) + (f === null ? "" : "<small>" + money(be * f) + "</small>") + "</b></div></div>";
 
-    setBar(usdFmt(r.sellingPrice), "Net " + usdFmt(r.sellerNet) + '<br>Profit <b class="' + (loss ? "neg" : "") + '">' + usdFmt(r.profit) + " · " + mrg.toFixed(2) + "%</b>");
+    setBar(usdFmt(r.sellingPrice), "Net " + usdFmt(r.sellerNet) + '<br>Profit <b class="' + (loss ? "neg" : "") + '">' + usdFmt(r.profit) + " · " + mrg.toFixed(1) + "%</b>");
   }
 
   /* ---------- self-test ---------- */
@@ -1050,7 +1052,7 @@ window.PricingEngine = (function () {
     var html = '<p class="hint-line" style="margin-top:12px">Seven cases run with the default parameters (20%, 17%, 20%, 8%, $100).</p>' +
       '<div class="tline head"><span>Cost</span><span class="r">Expected</span><span class="r">Got</span><span></span></div>';
     res.forEach(function (x) {
-      html += '<div class="tline"><span>' + usdFmt(x.cost) + '</span><span class="r">' + usdFmt(x.expected) + '</span><span class="r">' + usdFmt(x.got) +
+      html += '<div class="tline"><span>' + usdFmt2(x.cost) + '</span><span class="r">' + usdFmt2(x.expected) + '</span><span class="r">' + usdFmt2(x.got) +
         '</span><span class="' + (x.pass ? "ok" : "bad") + '">' + (x.pass ? "✓" : "✗") + "</span></div>";
     });
     html += '<div class="tsum ' + (passed === res.length ? "ok" : "bad") + '">' + passed + " / " + res.length + " cases passed</div><ul class=\"checks\">";
@@ -1079,7 +1081,13 @@ window.PricingEngine = (function () {
     $("pgrid").innerHTML = html;
   }
 
+  /* a typed price belongs to one piece: when any per-piece input changes, go back to the suggested price */
+  function pieceSig() { return [$("pw").value, $("shipping").value, $("manualCost").value, karat, JSON.stringify(dia)].join("|"); }
+
   function update() {
+    var sig = pieceSig();
+    if (lastSig !== null && sig !== lastSig && priceManual) { priceManual = false; $("sellPrice").value = ""; }
+    lastSig = sig;
     renderFx();
     var c = computeCost();
     renderCost(c);
