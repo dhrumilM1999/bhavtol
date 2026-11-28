@@ -283,6 +283,24 @@ body.sett-open .drawer { transform: none; visibility: visible; }
   body { padding-block: 12px 24px; }
 }
 @media (max-width: 380px) { .pgrid { grid-template-columns: 1fr 1fr; } .k-v { font-size: 1.35rem; } }
+
+/* piece details first, answers and breakdowns to the right of (or below) them */
+.results { padding: 0 !important; display: flex; flex-direction: column; }
+.results .kpis { border: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
+.bk { display: grid; grid-template-columns: minmax(0, 1fr); }
+.bk > * { padding: 14px; min-width: 0; border-top: 1px solid var(--line); }
+.bk > *:first-child { border-top: 0; }
+@media (min-width: 760px) {
+  .work { grid-template-columns: minmax(250px, 0.42fr) minmax(0, 1fr); grid-template-areas: none; }
+  .piece { grid-area: auto; border-right: 1px solid var(--line); }
+  .bk { grid-template-columns: 1fr 1fr; }
+  .bk > * { border-top: 0; }
+  .bk .mid { grid-area: auto; border-right: 1px solid var(--line); }
+  .bk #sellBox { grid-area: auto; border-top: 0; }
+}
+@media (min-width: 1100px) {
+  .work { grid-template-columns: minmax(300px, 0.36fr) minmax(0, 1fr); grid-template-areas: none; }
+}
 </style>
 
 </head>
@@ -340,17 +358,6 @@ body.sett-open .drawer { transform: none; visibility: visible; }
     </div>
   </header>
 
-  <section class="kpis" aria-label="Results">
-    <div class="kpi" id="kCost"></div>
-    <div class="kpi kpi-price" id="kPrice">
-      <div class="k-l"><label for="sellPrice">Product selling price</label><span class="k-badge" id="priceBadge"></span></div>
-      <div class="pin"><span class="cur" aria-hidden="true">$</span><input id="sellPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="0.00"></div>
-      <div class="k-s" id="priceSub"></div>
-      <div class="k-note" id="priceHint"></div>
-    </div>
-    <div class="kpi" id="kProfit"></div>
-  </section>
-
   <div class="work">
     <section class="piece" aria-labelledby="h-cost">
       <div class="card-head"><h2 class="sec" id="h-cost">This piece</h2><button type="button" class="mini" id="newPiece">New piece</button></div>
@@ -387,9 +394,23 @@ body.sett-open .drawer { transform: none; visibility: visible; }
       </details>
     </section>
 
+    <div class="results">
+    <section class="kpis" aria-label="Results">
+      <div class="kpi" id="kCost"></div>
+      <div class="kpi kpi-price" id="kPrice">
+        <div class="k-l"><label for="sellPrice">Product selling price</label><span class="k-badge" id="priceBadge"></span></div>
+        <div class="pin"><span class="cur" aria-hidden="true">$</span><input id="sellPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="0.00"></div>
+        <div class="k-s" id="priceSub"></div>
+        <div class="k-note" id="priceHint"></div>
+      </div>
+      <div class="kpi" id="kProfit"></div>
+    </section>
+      <div class="bk">
     <div class="mid"><div id="costCard"><div class="tot" id="costBox"></div></div><div id="checkBox"></div></div>
 
     <section class="panel" id="sellBox" aria-label="Selling price breakdown"></section>
+      </div>
+    </div>
   </div>
 
   <section class="card about" aria-labelledby="h-about">
@@ -1216,13 +1237,13 @@ window.PricingEngine = (function () {
 (function () {
   var SEEN_KEY = "gc-tour-seen";
   var STEPS = [
-    { title: "Welcome to BhavTol", body: "The top shows three answers: <b>1. Making cost</b>, <b>2. Selling price</b> and <b>3. Profit</b>. You can <b>edit the selling price</b> and the profit is recalculated at once. This guide takes about a minute." },
+    { title: "Welcome to BhavTol", body: "Fill in the <b>piece details</b> on the left. The answers appear on the right: <b>making cost</b>, <b>selling price</b> and <b>profit</b>. You can <b>edit the selling price</b> and the profit is recalculated at once. This guide takes about a minute." },
     { sel: "#rates", title: "Rates in the header", body: "Dollar, 24K gold and silver rates come in <b>automatically</b>. If your rates differ, <b>type them in</b>; the box switches to \"Manual\". Press \"Auto\" to go live again." },
-    { sel: "#kCost", title: "1. Making cost", body: "Gold + labour + stones + shipping, which is <b>what you actually spend</b>. Dollars are shown large with rupees below." },
-    { sel: "#sellPrice", up: ".kpi", title: "2. Selling price (editable)", body: "It starts with the <b>suggested price</b>. Type any approximate price and <b>the profit and everything else is recalculated</b>. Press \"Restore\" to go back to the suggestion." },
-    { sel: "#kProfit", title: "3. Profit", body: "At this price, <b>how much profit</b> is left after fee, discount and coupon, and what the margin is. You can see at once if it is below target." },
     { sel: "#karatSeg", up: ".block", title: "Weight and karat", body: "Enter the weight in grams and choose 10K, 14K or 18K. <b>Pure gold = weight × purity %</b>." },
     { sel: "#diaList", up: ".block", title: "Stones", body: "Choose CVD or moissanite and enter the carats. If you leave the rate empty the default rate is used. Use the <b>+ buttons</b> to add more stones." },
+    { sel: "#kCost", title: "Making cost", body: "Gold + labour + stones + shipping, which is <b>what you actually spend</b>. Dollars are shown large with rupees below." },
+    { sel: "#sellPrice", up: ".kpi", title: "Selling price (editable)", body: "It starts with the <b>suggested price</b>. Type any approximate price and <b>the profit and everything else is recalculated</b>. Press \"Restore\" to go back to the suggestion." },
+    { sel: "#kProfit", title: "Profit", body: "At this price, <b>how much profit</b> is left after fee, discount and coupon, and what the margin is. You can see at once if it is below target." },
     { sel: "#settingsBtn", title: "Settings (set once)", body: "Labour, Indian premium, purity, stone rates and the selling parameters live here. <b>Set them once</b>; they are saved and stay the same next time. Only the weight, karat, stones and shipping change for each piece. <b>New piece</b> clears just those." },
     { sel: "#h-metal", up: "section", drawer: true, title: "Metal and labour", body: "<b>Labour, Indian premium, purity % and stone rates</b> are all here in one place. Change them to your supplier rates." },
     { sel: "#h-par", up: "section", drawer: true, title: "Selling settings", body: "<b>Margin</b> is the profit you want. Set the platform fee, discount and coupon to match your marketplace. Everything updates as you change them." },
