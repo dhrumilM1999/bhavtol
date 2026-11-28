@@ -1,0 +1,17 @@
+{
+  "name": "ભાવતોલ ગોલ્ડ કેલ્ક્યુલેટર",
+  "short_name": "ભાવતોલ",
+  "description": "ગોલ્ડ જ્વેલરીની પડતર કિંમતથી લિસ્ટ સેલિંગ પ્રાઇસ સુધીનું કેલ્ક્યુલેટર.",
+  "lang": "gu",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0D2822",
+  "theme_color": "#0D2822",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -13,11 +13,14 @@ All user-facing text is in **Gujarati**. Keep it that way. Numbers use Latin dig
 
 ## Files
 
-- `index.html`: the whole app (CSS, HTML, two `<script>` blocks).
-- `README.md`: short description and Netlify steps.
-- `CLAUDE.md`: this file.
+- `index.html`: the whole app (CSS, HTML, two `<script>` blocks) plus all SEO tags.
+- `404.html`: Gujarati not-found page (`noindex`), served automatically by Netlify.
+- `_headers`: Netlify security headers (including the Content Security Policy) and cache rules.
+- `robots.txt`, `sitemap.xml`, `site.webmanifest`: crawler and PWA metadata.
+- `favicon.svg`, `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`: icons. `og-image.png`: 1200x630 share image.
+- `README.md`, `CLAUDE.md`: docs.
 
-Deployment: Netlify, connected to this GitHub repo, publish directory `.`, no build command. Every push to `main` deploys.
+Deployment: Netlify, connected to this GitHub repo, publish directory `.`, no build command. Every push to `main` deploys. Live URL: `https://bhavtol.netlify.app/`.
 
 ## Architecture
 
@@ -87,6 +90,23 @@ These must always pass. Do not change the formula without re-running them.
 - All inputs, karat, purity, stone list and toggles persist in `localStorage` under the key `gc3-state` (older `gc2-*` keys are read once as a fallback). Persistence is per browser, not shared between devices.
 - Every `localStorage` access is wrapped in try/catch; the page must render correctly without it.
 
+## SEO and production setup
+
+The page is meant to be found in Google, so it is indexable (`robots: index, follow`). It carries a Gujarati title and description, canonical, Open Graph and Twitter card tags, a `WebApplication` JSON-LD block, icons, a manifest, a static "how it works" section with an English line, and a `<noscript>` message.
+
+**The absolute site URL appears in several places. If the domain changes (for example a custom domain), update all of them together:**
+
+- `index.html`: `canonical`, `og:url`, `og:image`, `twitter:image`, and `url` and `image` inside the JSON-LD.
+- `robots.txt`: the `Sitemap:` line.
+- `sitemap.xml`: `<loc>` (and refresh `<lastmod>` when content changes).
+- `og-image.png`: the URL text drawn at the bottom right of the image (regenerate it).
+
+**Content Security Policy** (in `_headers`) allows only: own files, inline scripts and styles, Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`) and the three rate APIs (`open.er-api.com`, `api.frankfurter.dev`, `api.gold-api.com`). Any new external host (a new API, font or analytics script) must be added to the policy or the browser will silently block it.
+
+Other headers set: `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`. Images and icons are cached for a week, so rename a file when its content changes.
+
+Share previews are cached by WhatsApp, Facebook and others. After changing `og-image.png` or the title, refresh them with the Facebook Sharing Debugger.
+
 ## Testing
 
 There is no test framework. Two quick checks:
@@ -119,4 +139,5 @@ The owner wants to grow as a developer, not just receive code:
 - Stone defaults (CVD Rs 14,000 per carat, moissanite Rs 1,800 per carat) are rough wholesale listing estimates for fancy shapes; smaller or round stones are cheaper.
 - The two USD/INR sources can differ by a rupee or two; the field is editable.
 - Settings are not shared across devices. Sharing would need a small backend or database.
-- The public Netlify link has no login. Anyone with the link can open it.
+- The public site has no login and is indexable. Anyone can open it and the default margin, fee and rate values in the source are visible.
+- Lighthouse and Google Search Console have not been run yet; submit `sitemap.xml` in Search Console once the site is live.
