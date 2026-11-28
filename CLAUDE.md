@@ -20,7 +20,7 @@ All user-facing text is in **English** (the owner asked for this on 28 Nov 2026;
 - `favicon.svg`, `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`: icons (graphite square, white gem). `og-image-v2.png`: 1200x630 share image. Images are cached for a week, so a changed image gets a new file name (that is why it is `-v2`).
 - `README.md`, `CLAUDE.md`: docs.
 
-Deployment: Netlify, connected to this GitHub repo, publish directory `.`, no build command. Every push to `main` deploys. Live URL: `https://bhavtol.netlify.app/`.
+Deployment: Netlify (`https://bhavtol.netlify.app/`, out of build credits on 28 Nov 2026) and **GitHub Pages** (`https://dhrumilm1999.github.io/gold-calculator/`, Settings → Pages → Deploy from branch `main`, folder `/`). Both serve the repo root with no build. Because Pages serves from a sub-folder, every local link (icons, manifest, 404 link) is **relative**, never starting with `/`. `.nojekyll` stops GitHub's Jekyll step. GitHub Pages ignores `_headers`, so the CSP and security headers only apply on Netlify. Canonical/OG URLs still point to Netlify.
 
 ## Architecture
 
