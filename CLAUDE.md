@@ -43,7 +43,9 @@ Keep the split: calculation logic stays in the engine, the UI script only format
 
 One-screen design (fits 1280x800 without scrolling; the SEO "how it works" text sits below the fold). Header card with the three live rates (`#rates`: USD/INR, gold, silver, each with auto/manual), theme swatches, "⚙ Settings" and "? Guide". Then three answer cards (1 making cost, 2 editable selling price, 3 profit). Then `.work`: "This piece" (weight, shipping, karat, stones, collapsed cost override, "New piece" button that clears only per-piece inputs), cost breakdown, selling breakdown (3 columns from 1100px, 2 from 760px, 1 on a phone). Set-once values (labour, Indian premium, purity, stone rates, selling parameters, reset, formula test) live in the slide-in `#drawer` ("Settings"), opened by `#settingsBtn`, closed by Esc, the scrim or Close. The tour opens it through a `gc-drawer` document event for steps with `drawer: true`. On a phone a fixed bottom bar (`#bar`) keeps price and profit visible.
 
-Themes: three light themes, no green or blue (`ruby` default, `mono` graphite, `saffron`), tokens under `:root[data-theme=...]`, chosen with the swatches in the header, saved in `gc-theme`, applied by a tiny inline script in `<head>` to avoid a flash. Dark mode was dropped. The owner will pick one theme; then remove the switcher and regenerate favicon, OG image and manifest colours (still emerald).
+Visual style: flat and minimal (1px hairlines, small radii, Inter font, no floating soft cards, no numbered circles or heavy pills). The three answers sit in one bordered strip; `.work` is one bordered panel with three columns (piece | cost breakdown + margin check `#checkBox` | selling breakdown) divided by hairlines.
+
+Themes: four light themes, no green (`ruby` default, `mono` graphite, `saffron`, `lilac`), tokens under `:root[data-theme=...]`, chosen with the swatches in the header, saved in `gc-theme`, applied by a tiny inline script in `<head>` to avoid a flash. Dark mode was dropped. The owner will pick one theme; then remove the switcher and regenerate favicon, OG image and manifest colours (still emerald).
 
 ## Calculation rules
 
