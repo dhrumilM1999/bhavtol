@@ -99,23 +99,23 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
 .mark { width: 38px; height: 38px; flex: none; }
 .mark rect { fill: var(--accent); }
 .mark path { stroke: var(--accent-fg); }
-h1 { font-size: 1.3rem; line-height: 1.25; margin: 0; font-weight: 800; text-wrap: balance; }
-.sub { margin: 0; color: var(--muted); font-size: 0.8rem; }
+h1 { font-size: 1.05rem; line-height: 1.25; margin: 0; font-weight: 800; text-wrap: balance; }
+.sub { margin: 0; color: var(--muted); font-size: 0.72rem; }
 .tools { margin-left: auto; display: flex; align-items: center; gap: 10px; flex: none; }
 .themes { display: flex; gap: 6px; }
 .sw { width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
 .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--c); }
 .mini { font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--accent); background: transparent; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 10px; cursor: pointer; white-space: nowrap; flex: none; }
 .rates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.rates input { font-size: 1.05rem; font-weight: 700; padding: 9px 10px; }
-.rates .cap { font-size: 0.7rem; color: var(--muted); min-height: 1.2em; line-height: 1.3; }
+.rates input { font-size: 0.9rem; font-weight: 700; padding: 9px 10px; }
+.rates .cap { font-size: 0.66rem; color: var(--muted); min-height: 1.2em; line-height: 1.3; }
 .lblrow { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2px 6px; min-height: 22px; }
-.lblrow label { min-width: 0; }
+.lblrow label { min-width: 0; font-size: 0.72rem; }
 .atag { font: inherit; font-size: 0.68rem; font-weight: 700; border-radius: 99px; border: 0; padding: 2px 9px; cursor: pointer; background: var(--accent); color: var(--accent-fg); flex: none; }
 .atag.off { background: var(--surface-2); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
 .live { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
 .l-wrap { min-width: 0; }
-.l-t { font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.l-t { font-size: 0.74rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .l-s { font-size: 0.72rem; color: var(--muted); font-weight: 500; margin-top: 1px; }
 .ldot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
 .ldot.ok { background: var(--accent); }
@@ -126,22 +126,22 @@ h1 { font-size: 1.3rem; line-height: 1.25; margin: 0; font-weight: 800; text-wra
 .kpis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .kpi { background: var(--surface); border-radius: 18px; padding: 16px 18px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .kpi-price { box-shadow: inset 0 0 0 2px var(--accent); }
-.k-l { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+.k-l { display: flex; align-items: center; gap: 8px; font-size: 0.74rem; font-weight: 600; color: var(--muted); }
 .k-n { width: 20px; height: 20px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .k-badge { margin-left: auto; font-size: 0.68rem; font-weight: 700; border-radius: 99px; padding: 2px 9px; background: var(--accent-soft); color: var(--accent); }
 .k-badge.man { background: var(--accent); color: var(--accent-fg); }
-.k-v { font-size: 2.1rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; word-break: break-word; margin-top: 4px; }
+.k-v { font-size: 1.55rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; word-break: break-word; margin-top: 4px; }
 .k-v.pos { color: var(--accent); }
 .k-v.neg { color: var(--warn); }
-.k-s { font-size: 1rem; font-weight: 600; color: var(--muted); }
-.k-note { margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
+.k-s { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.k-note { margin-top: 6px; font-size: 0.7rem; color: var(--muted); }
 .k-note b { color: var(--fg); font-weight: 700; }
 .k-note .neg { color: var(--warn); font-weight: 700; }
 .k-note .pos { color: var(--accent); font-weight: 700; }
 .pin { position: relative; margin-top: 4px; }
-.pin input { font-size: 1.9rem; font-weight: 800; padding: 6px 12px 6px 38px; letter-spacing: -0.02em; }
-.pin .cur { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 1.3rem; font-weight: 700; color: var(--muted); pointer-events: none; }
-.linkbtn { font: inherit; font-size: 0.78rem; font-weight: 700; color: var(--accent); background: transparent; border: 0; padding: 4px 0; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.pin input { font-size: 1.4rem; font-weight: 800; padding: 6px 12px 6px 38px; letter-spacing: -0.02em; }
+.pin .cur { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 1.05rem; font-weight: 700; color: var(--muted); pointer-events: none; }
+.linkbtn { font: inherit; font-size: 0.72rem; font-weight: 700; color: var(--accent); background: transparent; border: 0; padding: 4px 0; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 
 .inwrap { position: relative; }
 .inwrap input { font-size: 1.8rem; font-weight: 700; padding: 10px 76px 10px 14px; }
@@ -250,7 +250,7 @@ details.card summary { cursor: pointer; font-weight: 700; }
   .bar { display: none; }
   body { padding-block: 26px 40px; }
 }
-@media (max-width: 380px) { .pgrid { grid-template-columns: 1fr 1fr; } .k-v { font-size: 1.8rem; } .rates input { font-size: 0.95rem; padding: 8px; } }
+@media (max-width: 380px) { .pgrid { grid-template-columns: 1fr 1fr; } .k-v { font-size: 1.45rem; } .rates input { font-size: 0.95rem; padding: 8px; } }
 @media (prefers-reduced-motion: no-preference) { .kpi, .card, .top { transition: background-color 0.2s; } }
 </style>
 
