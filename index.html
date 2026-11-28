@@ -286,15 +286,6 @@ body.sett-open .drawer { transform: none; visibility: visible; }
 @media (min-width: 1100px) {
   .work { grid-template-columns: minmax(300px, 0.36fr) minmax(0, 1fr); grid-template-areas: none; }
 }
-
-/* answers: cost and profit stacked on the left, editable selling price on the right */
-@media (min-width: 760px) {
-  .results .kpis { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  #kCost { grid-column: 1; grid-row: 1; }
-  #kProfit { grid-column: 1; grid-row: 2; border-left: 0; border-top: 1px solid var(--line); }
-  #kPrice { grid-column: 2; grid-row: 1 / span 2; }
-  #kCost .k-note { display: none; }
-}
 </style>
 
 </head>
