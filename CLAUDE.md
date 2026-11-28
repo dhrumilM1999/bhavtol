@@ -9,7 +9,7 @@ A single-file web app (`index.html`, no build step, no dependencies except Googl
 1. What does one piece cost me (cost price, in INR with USD shown beneath)?
 2. What listed price do I put on the marketplace (selling price, in USD with INR beneath) so I still earn my profit margin after platform fee, discount and a seller-funded coupon?
 
-All user-facing text is in **Gujarati**. Keep it that way. Numbers use Latin digits (Indian grouping for rupees, US grouping for dollars).
+All user-facing text is in **English** (the owner asked for this on 28 Nov 2026; it was Gujarati before). Numbers use Latin digits (Indian grouping for rupees, US grouping for dollars). `og-image.png` may still contain Gujarati text and must be regenerated in English.
 
 ## Files
 
@@ -28,14 +28,14 @@ Deployment: Netlify, connected to this GitHub repo, publish directory `.`, no bu
 
 1. `<script id="engine">` sets `window.PricingEngine`. **Pure functions, no DOM access.**
    - `DEFAULT_CONFIG`: the only place the default percentages live (margin 20%, platform fee 17%, product discount 20%, coupon 8%, coupon cap $100).
-   - `validateConfig(config)`: returns a list of Gujarati error strings.
+   - `validateConfig(config)`: returns a list of English error strings.
    - `calculateSellingPrice(cost, config)`: the selling price formula (see below). Its tail calls `evaluateSellingPrice`.
    - `evaluateSellingPrice(price, cost, config)`: works forward from ANY listed price (recommended or typed by hand) and returns fee, coupon, seller net, profit and margin. Single source of truth for the breakdown.
    - `reverseCost(sellingPrice, config)`: works back to the highest cost the price supports; used by the self-test.
    - `runTests(config)`: runs the 7 known cases and 8 checks per case (the 8th, `evaluate`, proves the typed-price path agrees and that the recommended price is the lowest cent that reaches the margin).
 2. The UI script (an IIFE) reads inputs, calls the engine, renders HTML strings into `#kCost`, `#kProfit`, `#costBox`, `#sellBox`, `#bar`, `#testOut`, and saves state. `renderResults` handles the three answer cards. The selling price input `#sellPrice` is **editable**: empty/untouched = auto (shows the recommended price), typed = manual (`priceManual`, saved as `pm`), evaluated with `evaluateSellingPrice`; the break-even price reuses `calculateSellingPrice` with margin 0.
 
-3. A third `<script>` holds the **guided tour** for first-time visitors. Steps live in the `STEPS` array (11 steps) (`sel` is the element to highlight, optional `up` is a `closest()` selector, `title` and `body` are Gujarati; a step with no `sel` is a centred message). It opens automatically once (flag `gc-tour-seen` in `localStorage`) and again from the "? માર્ગદર્શન" button. It supports Esc, arrow keys, a Tab focus trap and restores focus on close. If you add, remove or rename an input, update the matching step selector.
+3. A third `<script>` holds the **guided tour** for first-time visitors. Steps live in the `STEPS` array (11 steps) (`sel` is the element to highlight, optional `up` is a `closest()` selector, `title` and `body` are English; a step with no `sel` is a centred message). It opens automatically once (flag `gc-tour-seen` in `localStorage`) and again from the "? Guide" button. It supports Esc, arrow keys, a Tab focus trap and restores focus on close. If you add, remove or rename an input, update the matching step selector.
 
 Keep the split: calculation logic stays in the engine, the UI script only formats and renders. Do not hardcode percentages anywhere else; read them from the inputs or `DEFAULT_CONFIG`.
 
@@ -97,7 +97,7 @@ These must always pass. Do not change the formula without re-running them.
 
 ## SEO and production setup
 
-The page is meant to be found in Google, so it is indexable (`robots: index, follow`). It carries a Gujarati title and description, canonical, Open Graph and Twitter card tags, a `WebApplication` JSON-LD block, icons, a manifest, a static "how it works" section with an English line, and a `<noscript>` message.
+The page is meant to be found in Google, so it is indexable (`robots: index, follow`). It carries an English title and description (English), canonical, Open Graph and Twitter card tags, a `WebApplication` JSON-LD block, icons, a manifest, a static "how it works" section, and a `<noscript>` message.
 
 **The absolute site URL appears in several places. If the domain changes (for example a custom domain), update all of them together:**
 
@@ -119,7 +119,7 @@ There is no test framework. Two quick checks:
 1. Engine only (Node): extract the `<script id="engine">` block, set `global.window = global`, eval it, and print `PricingEngine.runTests(PricingEngine.DEFAULT_CONFIG)`. Expect 7 of 7 passing.
 2. UI (Playwright): load `index.html`, intercept the three API hosts to return fixed JSON, then check persistence across a reload, the auto/manual toggles, offline fallback, no horizontal scroll at 400px, and no console errors. Real API responses have not been verified from a browser, only mocked ones.
 
-The page also has a built-in "ફોર્મ્યુલા ટેસ્ટ" panel at the bottom that runs the same 7 cases.
+The page also has a built-in "Formula test" panel at the bottom that runs the same 7 cases.
 
 ## Conventions
 
@@ -136,7 +136,7 @@ The owner wants to grow as a developer, not just receive code:
 - Before a major change, say which parts of the app it touches and the risks.
 - After a significant change, summarise what changed, why this approach, what to learn from it, what to test, and any technical debt.
 - Challenge poor approaches and say plainly when unsure instead of guessing.
-- Reply in Gujarati unless asked otherwise.
+- Reply to the owner in Gujarati unless asked otherwise (the app itself is English).
 
 ## Known gaps
 

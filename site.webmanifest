@@ -1,8 +1,8 @@
 {
-  "name": "ભાવતોલ ગોલ્ડ કેલ્ક્યુલેટર",
-  "short_name": "ભાવતોલ",
-  "description": "ગોલ્ડ જ્વેલરીની પડતર કિંમતથી લિસ્ટ સેલિંગ પ્રાઇસ સુધીનું કેલ્ક્યુલેટર.",
-  "lang": "gu",
+  "name": "BhavTol Gold Calculator",
+  "short_name": "BhavTol",
+  "description": "Gold jewellery calculator, from cost price to listed selling price.",
+  "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
