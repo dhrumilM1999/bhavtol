@@ -6,10 +6,10 @@ Project guide for working on the Gold Calculator. Read this before changing anyt
 
 A single-file web app (`index.html`, no build step, no dependencies except Google Fonts) used by a jeweller in Gujarat, India, who sells on a US marketplace. It answers two questions:
 
-1. What does one piece cost me (cost price, in INR with USD shown beneath)?
+1. What does one piece cost me (cost price, in USD large with INR small beneath)?
 2. What listed price do I put on the marketplace (selling price, in USD with INR beneath) so I still earn my profit margin after platform fee, discount and a seller-funded coupon?
 
-All user-facing text is in **English** (the owner asked for this on 28 Nov 2026; it was Gujarati before). Numbers use Latin digits (Indian grouping for rupees, US grouping for dollars). `og-image.png` may still contain Gujarati text and must be regenerated in English.
+All user-facing text is in **English** (the owner asked for this on 28 Nov 2026; it was Gujarati before). All prices are shown in USD large with INR small beneath (rate inputs stay in INR). Numbers use Latin digits (Indian grouping for rupees, US grouping for dollars). `og-image.png` may still contain Gujarati text and must be regenerated in English.
 
 ## Files
 
@@ -124,7 +124,7 @@ The page also has a built-in "Formula test" panel at the bottom that runs the sa
 ## Conventions
 
 - One file, no build tooling, no frameworks. Plain JS (ES5-style `var` and function expressions are used throughout), keep it that way unless asked.
-- Reuse the existing helper functions (`num`, `money`, `usdFmt`, `rowsHtml`, `usdCell`, `inrCell`); do not duplicate formatting logic.
+- Reuse the existing helper functions (`num`, `money`, `usdFmt`, `rowsHtml`, `usdCell`, `costCell`); do not duplicate formatting logic.
 - Handle empty, zero, negative and invalid input explicitly. `num()` returns `null` for anything that is not a non-negative number.
 - Currency: rupees rounded to whole numbers, dollars always two decimals, listed price rounded up to the cent.
 - Respect `prefers-reduced-motion` and keep keyboard focus visible. Keep the layout working at 400px width with no horizontal scroll.

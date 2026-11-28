@@ -625,7 +625,7 @@ window.PricingEngine = (function () {
   function mvars(id) { return "--m:var(--" + id + ");--mh:var(--" + id + "-hi)"; }
   function fxNow() { var f = num($("fxRate").value); return f !== null && f > 0 ? f : null; }
   function usdOfInr(inr) { var f = fxNow(); return f === null ? "$ —" : usdFmt(inr / f); }
-  function inrCell(inr) { return money(inr) + "<small>" + usdOfInr(inr) + "</small>"; }
+  function costCell(inr) { var f = fxNow(); return f === null ? money(inr) : usdFmt(inr / f) + "<small>" + money(inr) + "</small>"; }
   function usdCell(usd) { var f = fxNow(); return usdFmt(usd) + (f === null ? "" : "<small>" + money(usd * f) + "</small>"); }
 
   /* ---------- saving ---------- */
@@ -849,10 +849,10 @@ window.PricingEngine = (function () {
   }
 
   function renderCost(c) {
-    var r = rowsHtml(c.parts, c.total, inrCell);
+    var r = rowsHtml(c.parts, c.total, costCell);
     $("costBox").innerHTML =
-      '<div class="lab">Cost breakdown</div><div class="grand">' + money(c.total) + '</div>' +
-      '<div class="usd">' + usdOfInr(c.total) + '</div><div class="stack">' + r.stackInner + "</div><div>" + r.list + "</div>" +
+      '<div class="lab">Cost breakdown</div><div class="grand">' + (fxNow() === null ? money(c.total) : usdOfInr(c.total)) + '</div>' +
+      '<div class="usd">' + (fxNow() === null ? "" : money(c.total)) + '</div><div class="stack">' + r.stackInner + "</div><div>" + r.list + "</div>" +
       (c.miss.length ? '<div class="missing">Still to enter: ' + c.miss.join(", ") + "</div>" : "");
   }
 
@@ -896,8 +896,8 @@ window.PricingEngine = (function () {
     }
     if (!problem && errs.length) problem = errs.join("<br>");
 
-    var cMain = usingManual && costUsd !== null ? usdFmt(costUsd) : money(c.total);
-    var cSub = usingManual && costUsd !== null ? (f === null ? "" : money(costUsd * f)) : usdOfInr(c.total);
+    var cMain = usingManual && costUsd !== null ? usdFmt(costUsd) : (fxNow() === null ? money(c.total) : usdOfInr(c.total));
+    var cSub = usingManual && costUsd !== null ? (f === null ? "" : money(costUsd * f)) : (f === null ? "" : money(c.total));
     $("kCost").innerHTML =
       '<div class="k-l"><span class="k-n">1</span>Product making cost' + (usingManual ? '<span class="k-badge man">Manual</span>' : "") + "</div>" +
       '<div class="k-v">' + cMain + '</div><div class="k-s">' + cSub + "</div>" +
