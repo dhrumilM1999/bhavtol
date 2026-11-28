@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<style>html,body{margin:0}</style>
+<title>ગોલ્ડ કેલ્ક્યુલેટર</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: inputs on the left, a dark emerald result panel on the right (sticky on desktop). On a phone the panel follows the inputs and a fixed bottom bar keeps the listed price in view. The champagne price on the panel is the one bold element, everything else stays quiet. */
+:root {
+  --bg: #ECEFEA;
+  --surface: #FFFFFF;
+  --surface-2: #F4F6F3;
+  --fg: #13201B;
+  --muted: #5B6A63;
+  --line: #D9DFDA;
+  --accent: #0E6B54;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #DCEFE7;
+  --warn: #B3261E;
+  --c-gold: #B8860B;
+  --dia: #1E88C7;
+  --moi: #7B45C2;
+  --k10: #E3CF94; --k10-hi: #F6EBC4;
+  --k14: #DDBB55; --k14-hi: #F3DC8F;
+  --k18: #D19F22; --k18-hi: #EDCB66;
+  /* result panel keeps its own dark palette in both themes */
+  --panel: #0D2822;
+  --panel-2: #16382F;
+  --panel-fg: #EAF5F0;
+  --panel-muted: #9CB9AE;
+  --panel-line: #27493F;
+  --champ: #F1D88C;
+  --p-cost: #D9B65A;
+  --p-profit: #5FD3AA;
+  --p-fee: #F2877E;
+  --p-coupon: #B99CF5;
+  --font: "Sora", "Noto Sans Gujarati", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A1411; --surface: #111E19; --surface-2: #17261F; --fg: #E7F1EC; --muted: #93A9A0; --line: #223530;
+    --accent: #5FD3AA; --accent-fg: #08241B; --accent-soft: #16352C; --warn: #FF9C94;
+    --c-gold: #E3B94F; --dia: #6EC1F2; --moi: #C49CF2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A1411; --surface: #111E19; --surface-2: #17261F; --fg: #E7F1EC; --muted: #93A9A0; --line: #223530;
+  --accent: #5FD3AA; --accent-fg: #08241B; --accent-soft: #16352C; --warn: #FF9C94;
+  --c-gold: #E3B94F; --dia: #6EC1F2; --moi: #C49CF2;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-block: 22px 110px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-variant-numeric: tabular-nums;
+}
+.shell { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+header { display: flex; align-items: center; gap: 12px; }
+.mark { width: 40px; height: 40px; flex: none; }
+h1 { font-size: 1.4rem; line-height: 1.25; margin: 0; font-weight: 800; text-wrap: balance; }
+.sub { margin: 0; color: var(--muted); font-size: 0.85rem; }
+
+.card { background: var(--surface); border-radius: 18px; padding: 18px; }
+.sec { font-size: 1rem; font-weight: 700; margin: 0 0 2px; }
+.note { margin: 0 0 14px; color: var(--muted); font-size: 0.82rem; }
+.grp { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 8px; }
+.rule { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+.hint-line { margin: 12px 0 0; font-size: 0.78rem; color: var(--muted); }
+
+label, .lbl { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+input[type="number"] {
+  width: 100%; font: inherit; font-variant-numeric: tabular-nums;
+  border: 1.5px solid transparent; border-radius: 12px; background: var(--surface-2); color: var(--fg);
+}
+input:hover { border-color: var(--line); }
+input:focus { border-color: var(--accent); outline: none; }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid2 + .grid2, .grid2 + .field { margin-top: 12px; }
+.grid2 input, .one input { font-size: 1.05rem; font-weight: 600; padding: 10px 12px; }
+
+/* currency strip */
+.fx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; background: var(--accent-soft); border-radius: 14px; padding: 14px; }
+.fx .eq { font-size: 1.15rem; font-weight: 700; color: var(--accent); line-height: 1.3; }
+.fx .eq small { display: block; font-size: 0.74rem; font-weight: 500; color: var(--muted); }
+.fx input { font-size: 1.25rem; font-weight: 700; padding: 8px 12px; background: var(--surface); }
+
+.inwrap { position: relative; }
+.inwrap input { font-size: 1.8rem; font-weight: 700; padding: 10px 76px 10px 14px; }
+.inwrap .suffix { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 500; font-size: 0.85rem; pointer-events: none; }
+.hero-field { display: flex; flex-direction: column; gap: 6px; }
+
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+.seg button, .tseg button {
+  font: inherit; font-weight: 700; border-radius: 12px; cursor: pointer; border: 0;
+  background: var(--surface-2); color: var(--fg);
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+}
+.seg button { padding: 11px 4px; }
+.seg button[aria-pressed="true"], .tseg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.dot { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, var(--mh), var(--m)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16); flex: none; }
+.block { display: flex; flex-direction: column; gap: 14px; }
+
+.dias { display: flex; flex-direction: column; gap: 10px; }
+.dcard { border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--surface-2); }
+.dtop { display: flex; gap: 8px; align-items: center; }
+.tseg { display: grid; grid-template-columns: 1fr 1.5fr; gap: 6px; flex: 1; min-width: 0; }
+.tseg button { font-size: 0.85rem; padding: 9px 6px; background: var(--surface); }
+.x { font: inherit; font-weight: 700; width: 40px; height: 40px; flex: none; border-radius: 12px; border: 0; background: var(--surface); color: var(--muted); cursor: pointer; }
+.dfields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dfields input { font-size: 1rem; font-weight: 600; padding: 9px 10px; background: var(--surface); }
+.dsum { font-size: 0.82rem; color: var(--muted); text-align: right; min-height: 1.3em; }
+.dsum b { color: var(--fg); font-weight: 700; }
+.adds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.add { font: inherit; font-weight: 600; font-size: 0.85rem; color: var(--accent); background: transparent; border: 1.5px dashed var(--accent); border-radius: 12px; padding: 10px 6px; cursor: pointer; }
+
+/* breakdown rows, shared by the cost box and the result panel */
+.stack { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: var(--line); margin-top: 14px; gap: 2px; }
+.stack i { display: block; height: 100%; }
+.brow { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.brow:first-child { border-top: 0; }
+.brow.plain .bdot { visibility: hidden; }
+.bdot { width: 10px; height: 10px; border-radius: 3px; }
+.bname { font-weight: 600; }
+.bmeta { font-size: 0.78rem; color: var(--muted); }
+.bamt { font-weight: 700; white-space: nowrap; text-align: right; }
+.bamt small { display: block; font-size: 0.74rem; font-weight: 500; color: var(--muted); }
+.missing { margin-top: 10px; font-size: 0.82rem; color: var(--c-gold); font-weight: 600; }
+.warn { font-size: 0.9rem; color: var(--warn); font-weight: 600; }
+
+/* cost box inside the cost card */
+.tot { background: var(--surface-2); border-radius: 14px; padding: 16px; margin-top: 18px; }
+.tot .lab { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+.tot .grand { font-size: 2rem; font-weight: 800; line-height: 1.15; }
+.tot .usd { font-size: 1.05rem; font-weight: 600; color: var(--muted); }
+
+/* result panel */
+.panel { background: var(--panel); color: var(--panel-fg); border-radius: 22px; padding: 20px; }
+.panel .p-lab { font-size: 0.8rem; color: var(--panel-muted); font-weight: 500; }
+.panel .p-price { font-size: 3rem; line-height: 1.1; font-weight: 800; color: var(--champ); letter-spacing: -0.02em; word-break: break-word; }
+.panel .p-sub { font-size: 1.05rem; font-weight: 600; color: var(--panel-muted); }
+.panel .bmeta, .panel .bamt small { color: var(--panel-muted); }
+.panel .brow { border-color: var(--panel-line); }
+.panel .stack { background: var(--panel-2); }
+.panel .warn { color: #FFB4AB; }
+.panel .missing { color: var(--champ); }
+.p-flow { margin-top: 14px; border-top: 1px solid var(--panel-line); }
+.chip { display: inline-block; font-size: 0.7rem; font-weight: 700; color: var(--p-coupon); border: 1px solid var(--p-coupon); border-radius: 99px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.stat { background: var(--panel-2); border-radius: 14px; padding: 12px 10px; min-width: 0; }
+.stat .s-l { font-size: 0.72rem; color: var(--panel-muted); font-weight: 500; line-height: 1.3; }
+.stat .s-v { font-size: 1.1rem; font-weight: 700; margin-top: 2px; word-break: break-word; }
+.stat .s-v.pos { color: var(--p-profit); }
+.stat .s-s { font-size: 0.72rem; color: var(--panel-muted); }
+.big { font-size: 1.05rem; }
+
+/* phone bar */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--panel); color: var(--panel-fg); border-top: 1px solid var(--panel-line);
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.bar .b-l { font-size: 0.72rem; color: var(--panel-muted); line-height: 1.3; }
+.bar .b-p { font-size: 1.5rem; font-weight: 800; color: var(--champ); line-height: 1.1; }
+.bar .b-r { text-align: right; font-size: 0.78rem; color: var(--panel-muted); line-height: 1.4; }
+.bar .b-r b { color: var(--p-profit); font-weight: 700; }
+
+details.card summary { cursor: pointer; font-weight: 700; }
+.pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.pgrid input { font-size: 1rem; font-weight: 600; padding: 9px 8px; text-align: center; }
+
+/* self-test */
+.tline { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 24px; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 0.85rem; align-items: center; }
+.tline.head { border-top: 0; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+.tline .r { text-align: right; }
+.ok { color: var(--accent); font-weight: 800; }
+.bad { color: var(--warn); font-weight: 800; }
+.tsum { margin-top: 12px; font-weight: 700; }
+.checks { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; }
+
+
+/* live rates */
+.live { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface-2); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
+.l-wrap { min-width: 0; }
+.l-t { font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.l-s { font-size: 0.72rem; color: var(--muted); font-weight: 500; margin-top: 1px; }
+.ldot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+.ldot.ok { background: var(--accent); }
+.ldot.bad { background: var(--warn); }
+.ldot.load { background: var(--c-gold); }
+.mini { font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--accent); background: transparent; border: 1.5px solid var(--line); border-radius: 10px; padding: 6px 10px; cursor: pointer; white-space: nowrap; flex: none; }
+.lblrow { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 22px; }
+.lblrow label { min-width: 0; }
+.atag { font: inherit; font-size: 0.68rem; font-weight: 700; border-radius: 99px; border: 0; padding: 2px 9px; cursor: pointer; background: var(--accent); color: var(--accent-fg); flex: none; }
+.atag.off { background: var(--surface-2); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+.fx .atag.off { background: var(--surface); }
+.resetrow { display: flex; justify-content: center; }
+
+@media (min-width: 920px) {
+  .shell { grid-template-columns: minmax(0, 1fr) minmax(0, 430px); gap: 18px 28px; align-items: start; }
+  .shell > header { grid-column: 1 / -1; }
+  .sticky { position: sticky; top: 20px; }
+  .bar { display: none; }
+  body { padding-block: 28px 40px; }
+}
+@media (max-width: 380px) { .pgrid { grid-template-columns: 1fr 1fr; } .fx { grid-template-columns: 1fr; } .panel .p-price { font-size: 2.5rem; } }
+</style>
+
+</head>
+<body>
+<main class="shell">
+  <header>
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#0D2822"/>
+      <path d="M12 16 L16 11 H24 L28 16 L20 29 Z" fill="none" stroke="#F1D88C" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M12 16 H28 M16 11 L20 16 L24 11 M20 16 V29" fill="none" stroke="#F1D88C" stroke-width="1.4" stroke-linejoin="round" opacity="0.75"/>
+    </svg>
+    <div>
+      <h1>ગોલ્ડ કેલ્ક્યુલેટર</h1>
+      <p class="sub">પડતર કિંમતથી લિસ્ટ સેલિંગ પ્રાઇસ સુધી, રૂપિયા અને ડોલરમાં</p>
+    </div>
+  </header>
+
+  <div class="col">
+    <section class="card" aria-labelledby="h-rate">
+      <h2 class="sec" id="h-rate">રેટ</h2>
+      <p class="note">ગોલ્ડ, ચાંદી અને ડોલરનો રેટ આપોઆપ અપડેટ થાય છે. તમે નાખેલું બધું ફોનમાં સચવાય છે.</p>
+      <div class="live">
+        <div class="l-wrap">
+          <div class="l-t"><span class="ldot load" id="liveDot"></span><span id="liveStatus">લાઇવ રેટ લાવી રહ્યા છીએ…</span></div>
+          <div class="l-s" id="liveSpot"></div>
+        </div>
+        <button type="button" class="mini" id="liveRefresh">↻ અપડેટ</button>
+      </div>
+      <div class="fx">
+        <div class="eq" id="fxEq"></div>
+        <div class="field">
+          <div class="lblrow"><label for="fxRate">1 ડોલર = ₹</label><button type="button" class="atag" data-auto="fxRate"></button></div>
+          <input id="fxRate" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+      </div>
+
+      <hr class="rule">
+      <p class="grp">ધાતુ અને મજૂરી</p>
+      <div class="grid2">
+        <div class="field">
+          <div class="lblrow"><label for="goldRate">24K ગોલ્ડ (₹/ગ્રામ)</label><button type="button" class="atag" data-auto="goldRate"></button></div>
+          <input id="goldRate" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+        <div class="field">
+          <div class="lblrow"><label for="silverRate">ચાંદી (₹/ગ્રામ)</label><button type="button" class="atag" data-auto="silverRate"></button></div>
+          <input id="silverRate" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="labourRate">મજૂરી (₹/ગ્રામ)</label>
+          <input id="labourRate" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+        <div class="field">
+          <label for="pPremium">ભારતીય પ્રીમિયમ (%)</label>
+          <input id="pPremium" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+      </div>
+      <p class="hint-line">લાઇવ રેટ આંતરરાષ્ટ્રીય બજારનો છે. ભારતમાં ઇમ્પોર્ટ ડ્યુટી, GST અને સ્થાનિક પ્રીમિયમ ઉમેરાય છે, એટલે ગોલ્ડ અને ચાંદીના રેટમાં આ % ઉમેરાય છે. 16% મેં 25 નવે. 2026 ના ગુજરાતના ₹12,688 સાથે મેળવીને મૂક્યું છે. તમારા સ્થાનિક રેટ સાથે મેળ ખાય ત્યાં સુધી બદલો. ખાનામાં જાતે રેટ લખશો તો તે ખાનાનું ઓટો બંધ થશે, "ઓટો" બટનથી ફરી ચાલુ થશે. ચાંદીનો રેટ હાલ કોઈ ગણતરીમાં વપરાતો નથી.</p>
+
+      <hr class="rule">
+      <p class="grp">સ્ટોન</p>
+      <div class="grid2">
+        <div class="field">
+          <label for="cvdRate">CVD ડાયમંડ (₹/કેરેટ)</label>
+          <input id="cvdRate" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+        <div class="field">
+          <label for="moiRate">મોઇસાનાઇટ (₹/કેરેટ)</label>
+          <input id="moiRate" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+      </div>
+      <p class="hint-line">CVD ₹14,000 અને મોઇસાનાઇટ ₹1,800 ફેન્સી શેપના હોલસેલ લિસ્ટિંગનો અંદાજ છે. તમારા પાર્ટીના રેટ પ્રમાણે બદલો.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-cost">
+      <h2 class="sec" id="h-cost">પડતર કિંમત</h2>
+      <p class="note">ઉદાહરણ તરીકે 5 ગ્રામ 18K અને 0.50 કેરેટ CVD ભરેલા છે. તમારા પ્રમાણે બદલો.</p>
+      <div class="block">
+        <div class="hero-field">
+          <label for="pw">ઘરેણાંનું વજન</label>
+          <div class="inwrap">
+            <input id="pw" type="number" inputmode="decimal" min="0" step="any" value="5">
+            <span class="suffix">ગ્રામ</span>
+          </div>
+        </div>
+        <div>
+          <span class="lbl">કેરેટ</span>
+          <div class="seg" id="karatSeg"></div>
+        </div>
+      </div>
+
+      <hr class="rule">
+
+      <div class="block">
+        <span class="lbl">સ્ટોન</span>
+        <div class="dias" id="diaList"></div>
+        <div class="adds">
+          <button type="button" class="add" id="addCvd">+ CVD ઉમેરો</button>
+          <button type="button" class="add" id="addMoi">+ મોઇસાનાઇટ ઉમેરો</button>
+        </div>
+      </div>
+
+      <hr class="rule">
+
+      <div class="field one">
+        <label for="shipping">શિપિંગ ખર્ચ (₹)</label>
+        <input id="shipping" type="number" inputmode="decimal" min="0" step="any" placeholder="0">
+      </div>
+
+      <div class="tot" id="costBox"></div>
+    </section>
+
+    <details class="card">
+      <summary>પ્યોરિટી % બદલો</summary>
+      <div class="pgrid" id="pgrid"></div>
+    </details>
+  </div>
+
+  <div class="col">
+    <section class="card" aria-labelledby="h-par">
+      <h2 class="sec" id="h-par">વેચાણ સેટિંગ</h2>
+      <p class="note">પ્રાઇસિંગ પેરામીટર. બધા બદલી શકાય અને યાદ રહે છે.</p>
+      <div class="grid2">
+        <div class="field">
+          <label for="pMargin">પ્રોફિટ માર્જિન (%)</label>
+          <input id="pMargin" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+        <div class="field">
+          <label for="pFee">પ્લેટફોર્મ ફી (%)</label>
+          <input id="pFee" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="pDisc">પ્રોડક્ટ ડિસ્કાઉન્ટ (%)</label>
+          <input id="pDisc" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+        <div class="field">
+          <label for="pCoupon">કુપન ડિસ્કાઉન્ટ (%)</label>
+          <input id="pCoupon" type="number" inputmode="decimal" min="0" step="any">
+        </div>
+      </div>
+      <div class="field one" style="margin-top:12px">
+        <label for="pCouponMax">મહત્તમ કુપન ($)</label>
+        <input id="pCouponMax" type="number" inputmode="decimal" min="0" step="any">
+      </div>
+      <p class="hint-line">કુપનનો પૂરો ખર્ચ સેલર ભોગવે છે (100%). પ્લેટફોર્મ ફી કુપન પહેલાની કિંમત (પ્રોડક્ટ ડિસ્કાઉન્ટ પછી) પર લાગે છે. આ બે નિયમ ફોર્મ્યુલામાં નક્કી છે, બદલાતા નથી. માર્જિન સેલર નેટ પર ગણાય છે: નફો ÷ સેલર નેટ.</p>
+      <hr class="rule">
+      <div class="field one">
+        <label for="manualCost">પડતર કિંમત ($) જાતે નાખો</label>
+        <input id="manualCost" type="number" inputmode="decimal" step="any" placeholder="ખાલી રાખો તો ઉપરની પડતર વપરાશે">
+      </div>
+    </section>
+
+    <div class="sticky" id="sellWrap"><div class="panel" id="sellBox"></div></div>
+
+    <div class="resetrow"><button type="button" class="mini" id="resetAll">સાચવેલું બધું ડિફોલ્ટ કરો</button></div>
+
+    <details class="card" id="testBox">
+      <summary>ફોર્મ્યુલા ટેસ્ટ</summary>
+      <div id="testOut"></div>
+    </details>
+  </div>
+</main>
+
+<div class="bar" id="bar" aria-live="polite"></div>
+
+<!-- Pricing engine: pure functions, no DOM access. -->
+<script id="engine">
+window.PricingEngine = (function () {
+  var DEFAULT_CONFIG = {
+    profitMargin: 0.20,
+    platformFee: 0.17,
+    productDiscount: 0.20,
+    couponDiscount: 0.08,
+    couponMax: 100
+  };
+
+  function validateConfig(c) {
+    var errs = [];
+    function rate(v, name) {
+      if (typeof v !== "number" || !isFinite(v) || v < 0 || v >= 1) errs.push(name + " 0% થી 100% ની નીચે હોવી જોઈએ");
+    }
+    rate(c.profitMargin, "પ્રોફિટ માર્જિન");
+    rate(c.platformFee, "પ્લેટફોર્મ ફી");
+    rate(c.productDiscount, "પ્રોડક્ટ ડિસ્કાઉન્ટ");
+    rate(c.couponDiscount, "કુપન ડિસ્કાઉન્ટ");
+    if (typeof c.couponMax !== "number" || !isFinite(c.couponMax) || c.couponMax < 0) errs.push("મહત્તમ કુપન 0 કે વધુ હોવું જોઈએ");
+    if (!errs.length && c.platformFee + c.couponDiscount >= 1) errs.push("પ્લેટફોર્મ ફી અને કુપન મળીને 100% ની નીચે હોવા જોઈએ");
+    return errs;
+  }
+
+  function calculateSellingPrice(productCost, config) {
+    var cost = Number(productCost);
+    if (!Number.isFinite(cost) || cost < 0) {
+      throw new Error("Invalid product cost");
+    }
+    var requiredNet = cost / (1 - config.profitMargin);
+    var uncappedPrice = requiredNet / (1 - config.platformFee - config.couponDiscount);
+    var preCouponPrice;
+    if (uncappedPrice * config.couponDiscount <= config.couponMax) {
+      preCouponPrice = uncappedPrice;
+    } else {
+      preCouponPrice = (requiredNet + config.couponMax) / (1 - config.platformFee);
+    }
+    var rawSellingPrice = preCouponPrice / (1 - config.productDiscount);
+    var sellingPrice = Math.ceil((rawSellingPrice - 1e-10) * 100) / 100;
+    var priceAfterDiscount = sellingPrice * (1 - config.productDiscount);
+    var platformFee = priceAfterDiscount * config.platformFee;
+    var coupon = Math.min(priceAfterDiscount * config.couponDiscount, config.couponMax);
+    var sellerNet = priceAfterDiscount - platformFee - coupon;
+    var profit = sellerNet - cost;
+    return {
+      productCost: cost,
+      sellingPrice: sellingPrice,
+      rawSellingPrice: rawSellingPrice,
+      productDiscountAmount: sellingPrice - priceAfterDiscount,
+      priceBeforeCoupon: priceAfterDiscount,
+      platformFee: platformFee,
+      couponDiscount: coupon,
+      sellerNet: sellerNet,
+      profit: profit,
+      profitMargin: sellerNet > 0 ? (profit / sellerNet) * 100 : 0
+    };
+  }
+
+  /* Starts from the listed price only and works back to the highest product cost that still keeps the margin. */
+  function reverseCost(sellingPrice, config) {
+    var after = sellingPrice * (1 - config.productDiscount);
+    var fee = after * config.platformFee;
+    var coupon = Math.min(after * config.couponDiscount, config.couponMax);
+    return (after - fee - coupon) * (1 - config.profitMargin);
+  }
+
+  var TEST_CASES = [
+    { cost: 100, expected: 208.34 },
+    { cost: 200, expected: 416.67 },
+    { cost: 300, expected: 625.00 },
+    { cost: 500, expected: 1041.67 },
+    { cost: 750, expected: 1562.50 },
+    { cost: 1000, expected: 2033.14 },
+    { cost: 2000, expected: 3915.67 }
+  ];
+
+  function runTests(config) {
+    var eps = 1e-9;
+    return TEST_CASES.map(function (t) {
+      var r = calculateSellingPrice(t.cost, config);
+      var back = reverseCost(r.sellingPrice, config);
+      var uncappedCoupon = r.priceBeforeCoupon * config.couponDiscount;
+      var checks = {
+        price: Math.abs(r.sellingPrice - t.expected) < 0.005,
+        couponCap: r.couponDiscount <= config.couponMax + eps,
+        couponPct: Math.abs(r.couponDiscount - Math.min(uncappedCoupon, config.couponMax)) < eps,
+        feePct: Math.abs(r.platformFee - r.priceBeforeCoupon * config.platformFee) < eps,
+        margin: r.profitMargin >= config.profitMargin * 100 - 1e-7,
+        roundedUp: r.sellingPrice >= r.rawSellingPrice - 1e-9 && r.sellingPrice - r.rawSellingPrice < 0.01,
+        reverse: back >= t.cost - 1e-9 && back - t.cost < 0.01
+      };
+      var pass = Object.keys(checks).every(function (k) { return checks[k]; });
+      return { cost: t.cost, expected: t.expected, got: r.sellingPrice, checks: checks, pass: pass };
+    });
+  }
+
+  return {
+    DEFAULT_CONFIG: DEFAULT_CONFIG,
+    validateConfig: validateConfig,
+    calculateSellingPrice: calculateSellingPrice,
+    reverseCost: reverseCost,
+    runTests: runTests
+  };
+})();
+</script>
+<!-- Calculator UI -->
+<script>
+(function () {
+  var PE = window.PricingEngine;
+  var D = PE.DEFAULT_CONFIG;
+  var STORE_KEY = "gc3-state";
+  var OZ = 31.1035; /* grams in one troy ounce */
+  var REFRESH_MS = 5 * 60 * 1000;
+  var STONES = {
+    cvd: { name: "CVD ડાયમંડ", color: "var(--dia)" },
+    moi: { name: "મોઇસાનાઇટ", color: "var(--moi)" }
+  };
+  var FIELD_IDS = ["fxRate", "goldRate", "silverRate", "labourRate", "cvdRate", "moiRate", "pPremium",
+    "pMargin", "pFee", "pDisc", "pCoupon", "pCouponMax", "pw", "shipping", "manualCost"];
+  var AUTO_IDS = ["fxRate", "goldRate", "silverRate"];
+  var DEFAULTS = {
+    fxRate: "93", goldRate: "12688", silverRate: "148", labourRate: "800", cvdRate: "14000", moiRate: "1800", pPremium: "16",
+    pMargin: String(D.profitMargin * 100), pFee: String(D.platformFee * 100), pDisc: String(D.productDiscount * 100),
+    pCoupon: String(D.couponDiscount * 100), pCouponMax: String(D.couponMax),
+    pw: "5", shipping: "", manualCost: ""
+  };
+
+  var purity, karat, dia, auto, live;
+  function defaultsState() {
+    purity = { k10: 42, k14: 59, k18: 76 };
+    karat = "k18";
+    dia = [{ type: "cvd", ct: 0.5, rate: null }];
+    auto = { fxRate: true, goldRate: true, silverRate: true };
+    live = { fx: null, gold: null, silver: null, at: null };
+  }
+  defaultsState();
+
+  function $(id) { return document.getElementById(id); }
+  function num(v) {
+    var n = parseFloat(String(v).replace(",", "."));
+    return isFinite(n) && n >= 0 ? n : null;
+  }
+  function z(v) { return v === null ? 0 : v; }
+  function trim(n) { return n.toLocaleString("en-IN", { maximumFractionDigits: 3 }); }
+  function money(n) { return "₹ " + Math.round(n).toLocaleString("en-IN"); }
+  function usdFmt(n) { return "$ " + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function mvars(id) { return "--m:var(--" + id + ");--mh:var(--" + id + "-hi)"; }
+  function fxNow() { var f = num($("fxRate").value); return f !== null && f > 0 ? f : null; }
+  function usdOfInr(inr) { var f = fxNow(); return f === null ? "$ —" : usdFmt(inr / f); }
+  function inrCell(inr) { return money(inr) + "<small>" + usdOfInr(inr) + "</small>"; }
+  function usdCell(usd) { var f = fxNow(); return usdFmt(usd) + (f === null ? "" : "<small>" + money(usd * f) + "</small>"); }
+
+  /* ---------- saving ---------- */
+  function saveState() {
+    try {
+      var f = {};
+      FIELD_IDS.forEach(function (id) { f[id] = $(id).value; });
+      localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, f: f, karat: karat, purity: purity, dia: dia, auto: auto, live: live }));
+    } catch (e) {}
+  }
+  function loadState() {
+    var raw = null;
+    try { raw = localStorage.getItem(STORE_KEY); } catch (e) {}
+    var s = null;
+    if (raw) { try { s = JSON.parse(raw); } catch (e) { s = null; } }
+    FIELD_IDS.forEach(function (id) {
+      var v = s && s.f && typeof s.f[id] === "string" ? s.f[id] : null;
+      if (v === null) {
+        try { var old = localStorage.getItem("gc2-" + id); if (old !== null && old !== "") v = old; } catch (e) {}
+      }
+      $(id).value = v !== null ? v : DEFAULTS[id];
+    });
+    if (!s) return;
+    if (s.karat && purity[s.karat] !== undefined) karat = s.karat;
+    if (s.purity) ["k10", "k14", "k18"].forEach(function (k) { if (s.purity[k] === null || typeof s.purity[k] === "number") purity[k] = s.purity[k]; });
+    if (Array.isArray(s.dia) && s.dia.length) {
+      dia = s.dia.map(function (d) {
+        return { type: d.type === "moi" ? "moi" : "cvd", ct: typeof d.ct === "number" ? d.ct : null, rate: typeof d.rate === "number" ? d.rate : null };
+      });
+    }
+    if (s.auto) AUTO_IDS.forEach(function (id) { if (typeof s.auto[id] === "boolean") auto[id] = s.auto[id]; });
+    if (s.live && typeof s.live === "object") {
+      ["fx", "gold", "silver"].forEach(function (k) { live[k] = typeof s.live[k] === "number" && s.live[k] > 0 ? s.live[k] : null; });
+      live.at = typeof s.live.at === "number" ? s.live.at : null;
+    }
+  }
+
+  /* ---------- live rates ---------- */
+  function getJSON(url) {
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, 8000);
+    return fetch(url, { signal: ctl.signal, cache: "no-store" }).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function positive(v) { v = Number(v); if (!(v > 0) || !isFinite(v)) throw new Error("bad value"); return v; }
+  function fetchFx() {
+    return getJSON("https://open.er-api.com/v6/latest/USD")
+      .then(function (d) { return positive(d && d.rates && d.rates.INR); })
+      .catch(function () {
+        return getJSON("https://api.frankfurter.dev/v1/latest?from=USD&to=INR")
+          .then(function (d) { return positive(d && d.rates && d.rates.INR); });
+      });
+  }
+  function fetchMetal(sym) {
+    return getJSON("https://api.gold-api.com/price/" + sym).then(function (d) { return positive(d && d.price); });
+  }
+
+  function applyLive() {
+    var changed = false;
+    if (live.fx && auto.fxRate) { $("fxRate").value = (Math.round(live.fx * 100) / 100).toString(); changed = true; }
+    var fx = fxNow();
+    var prem = num($("pPremium").value);
+    var factor = fx === null ? null : fx / OZ * (1 + z(prem) / 100);
+    if (factor !== null && live.gold && auto.goldRate) { $("goldRate").value = String(Math.round(live.gold * factor)); changed = true; }
+    if (factor !== null && live.silver && auto.silverRate) { $("silverRate").value = String(Math.round(live.silver * factor * 10) / 10); changed = true; }
+    renderAutoTags();
+    renderSpot();
+    return changed;
+  }
+  function renderAutoTags() {
+    Array.prototype.forEach.call(document.querySelectorAll(".atag"), function (b) {
+      var id = b.getAttribute("data-auto");
+      var on = !!auto[id];
+      b.textContent = on ? "ઓટો" : "જાતે";
+      b.classList.toggle("off", !on);
+      b.setAttribute("aria-pressed", String(on));
+      b.setAttribute("aria-label", (on ? "ઓટો ચાલુ" : "જાતે રેટ") + ", બદલવા દબાવો");
+    });
+  }
+  function renderSpot() {
+    var parts = [];
+    if (live.gold) parts.push("ગોલ્ડ $ " + live.gold.toLocaleString("en-US", { maximumFractionDigits: 2 }) + "/oz");
+    if (live.silver) parts.push("ચાંદી $ " + live.silver.toLocaleString("en-US", { maximumFractionDigits: 2 }) + "/oz");
+    $("liveSpot").textContent = parts.join(" · ");
+  }
+  function setStatus(kind, text) {
+    $("liveDot").className = "ldot " + kind;
+    $("liveStatus").textContent = text;
+  }
+  function timeText(ts) {
+    return new Date(ts).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  }
+
+  var busy = false;
+  var lastTry = 0;
+  function refreshLive() {
+    if (busy || typeof fetch !== "function") return;
+    busy = true;
+    lastTry = Date.now();
+    setStatus("load", "લાઇવ રેટ લાવી રહ્યા છીએ…");
+    var jobs = [fetchFx(), fetchMetal("XAU"), fetchMetal("XAG")];
+    var settle = jobs.map(function (p) {
+      return p.then(function (v) { return { ok: true, v: v }; }, function () { return { ok: false }; });
+    });
+    Promise.all(settle).then(function (r) {
+      var got = 0;
+      if (r[0].ok) { live.fx = r[0].v; got++; }
+      if (r[1].ok) { live.gold = r[1].v; got++; }
+      if (r[2].ok) { live.silver = r[2].v; got++; }
+      if (got > 0) live.at = Date.now();
+      applyLive();
+      if (got === 3) setStatus("ok", "લાઇવ રેટ · " + timeText(live.at) + " એ અપડેટ");
+      else if (got > 0) setStatus("load", "થોડા રેટ જ મળ્યા · " + timeText(live.at) + " એ અપડેટ");
+      else setStatus("bad", live.at ? "ઓટો અપડેટ ન થયું · " + timeText(live.at) + " નો રેટ વપરાય છે" : "ઓટો અપડેટ ન થયું · સાચવેલા રેટ વપરાય છે");
+      busy = false;
+      update();
+    });
+  }
+
+  function renderFx() {
+    var f = fxNow();
+    $("fxEq").innerHTML = f === null
+      ? "રેટ નાખો"
+      : "$ 1 = ₹ " + f.toLocaleString("en-IN", { maximumFractionDigits: 4 }) +
+        "<small>₹ 1,000 = $ " + (1000 / f).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "</small>";
+  }
+
+  /* ---------- stones ---------- */
+  function buildDia() {
+    var html = "";
+    dia.forEach(function (d, i) {
+      html +=
+        '<div class="dcard"><div class="dtop"><div class="tseg">' +
+        '<button type="button" data-i="' + i + '" data-t="cvd" aria-pressed="' + (d.type === "cvd") + '">CVD</button>' +
+        '<button type="button" data-i="' + i + '" data-t="moi" aria-pressed="' + (d.type === "moi") + '">મોઇસાનાઇટ</button>' +
+        '</div><button type="button" class="x" data-rm="' + i + '" aria-label="સ્ટોન કાઢો">✕</button></div>' +
+        '<div class="dfields">' +
+        '<div class="field"><label for="dct-' + i + '">કેરેટ</label>' +
+        '<input id="dct-' + i + '" type="number" inputmode="decimal" min="0" step="any" data-i="' + i + '" data-f="ct" placeholder="0.00" value="' + (d.ct === null ? "" : d.ct) + '"></div>' +
+        '<div class="field"><label for="drt-' + i + '">₹ / કેરેટ</label>' +
+        '<input id="drt-' + i + '" class="drate" type="number" inputmode="decimal" min="0" step="any" data-i="' + i + '" data-f="rate" data-type="' + d.type + '" value="' + (d.rate === null ? "" : d.rate) + '"></div>' +
+        '</div><div class="dsum"></div></div>';
+    });
+    $("diaList").innerHTML = html;
+    diaPlaceholders();
+  }
+  function diaPlaceholders() {
+    Array.prototype.forEach.call(document.querySelectorAll(".drate"), function (el) {
+      var r = num($(el.getAttribute("data-type") + "Rate").value);
+      el.placeholder = r === null ? "રેટ" : Math.round(r).toLocaleString("en-IN");
+    });
+  }
+  function addLine(type) {
+    dia.push({ type: type, ct: null, rate: null });
+    buildDia();
+    var inputs = document.querySelectorAll('#diaList input[data-f="ct"]');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+    update();
+  }
+
+  function rowsHtml(parts, total, cell) {
+    var stack = "", list = "";
+    parts.forEach(function (x) {
+      var pct = total > 0 && x.amt > 0 ? x.amt / total * 100 : 0;
+      stack += '<i style="width:' + pct + "%;background:" + x.c + '"></i>';
+      list += '<div class="brow"><span class="bdot" style="background:' + x.c + '"></span>' +
+        '<div><div class="bname">' + x.name + "</div>" + (x.meta ? '<div class="bmeta">' + x.meta + "</div>" : "") + "</div>" +
+        '<div class="bamt">' + cell(x.amt) + "</div></div>";
+    });
+    return { stackInner: stack, list: list };
+  }
+
+  /* ---------- cost price (INR) ---------- */
+  function computeCost() {
+    var pw = num($("pw").value);
+    var p = purity[karat];
+    var gRate = num($("goldRate").value);
+    var lab = num($("labourRate").value);
+    var ship = num($("shipping").value);
+    var stoneRate = { cvd: num($("cvdRate").value), moi: num($("moiRate").value) };
+
+    var pure = pw !== null && p !== null ? pw * p / 100 : 0;
+    var goldCost = gRate !== null ? pure * gRate : 0;
+    var labourCost = pw !== null && lab !== null ? pw * lab : 0;
+
+    var stones = { cvd: { n: 0, ct: 0, amt: 0 }, moi: { n: 0, ct: 0, amt: 0 } };
+    var rateMissing = false;
+    var sums = document.querySelectorAll(".dsum");
+    dia.forEach(function (d, i) {
+      var r = d.rate !== null ? d.rate : stoneRate[d.type];
+      stones[d.type].n += 1;
+      var sumEl = sums[i];
+      if (d.ct === null) { if (sumEl) sumEl.textContent = ""; return; }
+      stones[d.type].ct += d.ct;
+      if (r === null) {
+        rateMissing = true;
+        if (sumEl) sumEl.textContent = "રેટ નાખો";
+        return;
+      }
+      stones[d.type].amt += d.ct * r;
+      if (sumEl) sumEl.innerHTML = trim(d.ct) + " × " + money(r) + " = <b>" + money(d.ct * r) + "</b>";
+    });
+    var shipCost = z(ship);
+    var total = goldCost + labourCost + stones.cvd.amt + stones.moi.amt + shipCost;
+
+    var parts = [
+      { c: "var(--c-gold)", name: "ગોલ્ડ", meta: trim(pure) + " ગ્રામ પ્યોર (" + (p === null ? "?" : trim(p)) + "%) × " + (gRate === null ? "રેટ?" : money(gRate)), amt: goldCost },
+      { c: "var(--accent)", name: "મજૂરી", meta: (pw === null ? "0" : trim(pw)) + " ગ્રામ × " + (lab === null ? "રેટ?" : money(lab)), amt: labourCost }
+    ];
+    ["cvd", "moi"].forEach(function (t) {
+      if (stones[t].n > 0) parts.push({ c: STONES[t].color, name: STONES[t].name, meta: trim(stones[t].ct) + " કેરેટ", amt: stones[t].amt });
+    });
+    parts.push({ c: "var(--muted)", name: "શિપિંગ", meta: "", amt: shipCost });
+
+    var miss = [];
+    if (pw === null) miss.push("ઘરેણાંનું વજન");
+    if (gRate === null) miss.push("24K ગોલ્ડ રેટ");
+    if (lab === null) miss.push("મજૂરી રેટ");
+    if (rateMissing) miss.push("સ્ટોન રેટ");
+    return { total: total, parts: parts, miss: miss };
+  }
+
+  function renderCost(c) {
+    var r = rowsHtml(c.parts, c.total, inrCell);
+    $("costBox").innerHTML =
+      '<div class="lab">પડતર કિંમત</div><div class="grand">' + money(c.total) + '</div>' +
+      '<div class="usd">' + usdOfInr(c.total) + '</div><div class="stack">' + r.stackInner + "</div><div>" + r.list + "</div>" +
+      (c.miss.length ? '<div class="missing">નાખવાનું બાકી: ' + c.miss.join(", ") + "</div>" : "");
+  }
+
+  /* ---------- selling price (USD) ---------- */
+  function readConfig() {
+    function pct(id) { var v = num($(id).value); return v === null ? NaN : v / 100; }
+    var mx = num($("pCouponMax").value);
+    return {
+      profitMargin: pct("pMargin"),
+      platformFee: pct("pFee"),
+      productDiscount: pct("pDisc"),
+      couponDiscount: pct("pCoupon"),
+      couponMax: mx === null ? NaN : mx
+    };
+  }
+
+  function setBar(price, rightHtml) {
+    $("bar").innerHTML =
+      '<div><div class="b-l">લિસ્ટ સેલિંગ પ્રાઇસ</div><div class="b-p">' + price + "</div></div>" +
+      '<div class="b-r">' + rightHtml + "</div>";
+  }
+
+  function renderSell(c) {
+    var box = $("sellBox");
+    var cfg = readConfig();
+    var errs = PE.validateConfig(cfg);
+    var f = fxNow();
+
+    var rawManual = $("manualCost").value.trim();
+    var usingManual = rawManual !== "";
+    var costUsd;
+    function fail(msg) {
+      box.innerHTML = '<div class="p-lab">લિસ્ટ સેલિંગ પ્રાઇસ</div><div class="p-price">$ —</div><div class="warn" style="margin-top:8px">' + msg + "</div>";
+      setBar("$ —", "ઇનપુટ તપાસો");
+    }
+    if (usingManual) {
+      costUsd = Number(rawManual.replace(",", "."));
+      if (!Number.isFinite(costUsd) || costUsd < 0) { fail("પડતર કિંમત માન્ય નથી. 0 કે વધુ સંખ્યા નાખો."); return; }
+    } else {
+      if (f === null) { fail("ઉપર ડોલર રેટ નાખો"); return; }
+      costUsd = c.total / f;
+    }
+    if (errs.length) { fail(errs.join("<br>")); return; }
+
+    var r = PE.calculateSellingPrice(costUsd, cfg);
+    var capped = cfg.couponMax > 0 && r.priceBeforeCoupon * cfg.couponDiscount > cfg.couponMax;
+    var pct = function (x) { return trim(Math.round(x * 10000) / 100); };
+    var mrg = (Math.round(r.profitMargin * 100) / 100).toFixed(2);
+
+    var parts = [
+      { c: "var(--p-cost)", name: "પડતર કિંમત", meta: usingManual ? "જાતે નાખેલી" : "ઉપરની ગણતરીમાંથી", amt: r.productCost },
+      { c: "var(--p-profit)", name: "નફો", meta: "સેલર નેટ પર " + mrg + "%", amt: r.profit },
+      { c: "var(--p-fee)", name: "પ્લેટફોર્મ ફી " + pct(cfg.platformFee) + "%", meta: "કુપન પહેલાની કિંમત પર", amt: r.platformFee },
+      { c: "var(--p-coupon)", name: "કુપન", meta: capped ? "મર્યાદા $ " + trim(cfg.couponMax) : pct(cfg.couponDiscount) + "% (સેલર ભોગવે)", amt: r.couponDiscount }
+    ];
+    var b = rowsHtml(parts, r.priceBeforeCoupon, usdCell);
+    var chip = capped ? '<span class="chip">કુપન મર્યાદાએ</span>' : "";
+
+    box.innerHTML =
+      '<div class="p-lab">લિસ્ટ સેલિંગ પ્રાઇસ</div>' +
+      '<div class="p-price">' + usdFmt(r.sellingPrice) + "</div>" +
+      (f === null ? "" : '<div class="p-sub">' + money(r.sellingPrice * f) + "</div>") +
+      '<div class="p-flow">' +
+      '<div class="brow plain"><span class="bdot"></span><div class="bname">પ્રોડક્ટ ડિસ્કાઉન્ટ ' + pct(cfg.productDiscount) + '%</div><div class="bamt">− ' + usdCell(r.productDiscountAmount) + "</div></div>" +
+      '<div class="brow plain"><span class="bdot"></span><div><div class="bname">ડિસ્કાઉન્ટ પછીની કિંમત' + chip + '</div><div class="bmeta">ગ્રાહક કુપન પહેલાં આટલું જુએ છે</div></div><div class="bamt">' + usdCell(r.priceBeforeCoupon) + "</div></div>" +
+      "</div>" +
+      '<div class="stack">' + b.stackInner + "</div>" +
+      "<div>" + b.list + "</div>" +
+      '<div class="stats">' +
+      '<div class="stat"><div class="s-l">સેલર નેટ</div><div class="s-v">' + usdFmt(r.sellerNet) + "</div>" + (f === null ? "" : '<div class="s-s">' + money(r.sellerNet * f) + "</div>") + "</div>" +
+      '<div class="stat"><div class="s-l">અસલી નફો</div><div class="s-v pos">' + usdFmt(r.profit) + "</div>" + (f === null ? "" : '<div class="s-s">' + money(r.profit * f) + "</div>") + "</div>" +
+      '<div class="stat"><div class="s-l">પ્રોફિટ માર્જિન</div><div class="s-v pos">' + mrg + '%</div><div class="s-s">નફો ÷ નેટ</div></div>' +
+      "</div>" +
+      (!usingManual && c.miss.length ? '<div class="missing">પડતર માટે બાકી: ' + c.miss.join(", ") + "</div>" : "");
+
+    setBar(usdFmt(r.sellingPrice), "નેટ " + usdFmt(r.sellerNet) + "<br>નફો <b>" + usdFmt(r.profit) + " · " + mrg + "%</b>");
+  }
+
+  /* ---------- self-test ---------- */
+  var CHECK_LABELS = {
+    price: "અપેક્ષિત કિંમત", couponCap: "કુપન મર્યાદાથી વધુ નહીં", couponPct: "કુપન = ડિસ્કાઉન્ટ પછીની કિંમતનું % (મર્યાદા સુધી)",
+    feePct: "ફી = કુપન પહેલાની કિંમતનું %", margin: "માર્જિન ઓછામાં ઓછું નક્કી કરેલું", roundedUp: "કિંમત 2 દશાંશે ઉપર ગોળ", reverse: "રિવર્સ ગણતરીથી પડતર મળે છે"
+  };
+  function renderTests() {
+    var res = PE.runTests(D);
+    var passed = res.filter(function (x) { return x.pass; }).length;
+    var html = '<p class="hint-line" style="margin-top:12px">ડિફોલ્ટ પેરામીટર (20%, 17%, 20%, 8%, $100) સાથે સાત કેસ ચાલે છે.</p>' +
+      '<div class="tline head"><span>પડતર</span><span class="r">અપેક્ષિત</span><span class="r">મળ્યું</span><span></span></div>';
+    res.forEach(function (x) {
+      html += '<div class="tline"><span>' + usdFmt(x.cost) + '</span><span class="r">' + usdFmt(x.expected) + '</span><span class="r">' + usdFmt(x.got) +
+        '</span><span class="' + (x.pass ? "ok" : "bad") + '">' + (x.pass ? "✓" : "✗") + "</span></div>";
+    });
+    html += '<div class="tsum ' + (passed === res.length ? "ok" : "bad") + '">' + passed + " / " + res.length + " કેસ પાસ</div><ul class=\"checks\">";
+    Object.keys(CHECK_LABELS).forEach(function (k) {
+      var okAll = res.every(function (x) { return x.checks[k]; });
+      html += '<li><span class="' + (okAll ? "ok" : "bad") + '">' + (okAll ? "✓" : "✗") + "</span> " + CHECK_LABELS[k] + "</li>";
+    });
+    html += "</ul>";
+    $("testOut").innerHTML = html;
+  }
+
+  function buildKarat() {
+    var html = "";
+    ["k10", "k14", "k18"].forEach(function (k) {
+      html += '<button type="button" data-k="' + k + '" aria-pressed="' + (k === karat) + '">' +
+        '<i class="dot" style="' + mvars(k) + '"></i>' + k.slice(1) + "K</button>";
+    });
+    $("karatSeg").innerHTML = html;
+  }
+  function buildPurity() {
+    var html = "";
+    ["k10", "k14", "k18"].forEach(function (k) {
+      html += '<div class="field"><label for="pu-' + k + '">' + k.slice(1) + 'K %</label>' +
+        '<input id="pu-' + k + '" data-p="' + k + '" type="number" inputmode="decimal" min="0" max="100" step="any" value="' + (purity[k] === null ? "" : purity[k]) + '"></div>';
+    });
+    $("pgrid").innerHTML = html;
+  }
+
+  function update() {
+    renderFx();
+    var c = computeCost();
+    renderCost(c);
+    renderSell(c);
+    saveState();
+  }
+
+  /* ---------- events ---------- */
+  $("karatSeg").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-k]");
+    if (!b) return;
+    karat = b.getAttribute("data-k");
+    buildKarat();
+    update();
+  });
+  $("pgrid").addEventListener("input", function (e) {
+    var k = e.target.getAttribute("data-p");
+    if (k) { purity[k] = num(e.target.value); update(); }
+  });
+  $("diaList").addEventListener("input", function (e) {
+    var i = e.target.getAttribute("data-i");
+    var f = e.target.getAttribute("data-f");
+    if (i === null || !f) return;
+    dia[Number(i)][f] = num(e.target.value);
+    update();
+  });
+  $("diaList").addEventListener("click", function (e) {
+    var rm = e.target.closest("button[data-rm]");
+    if (rm) {
+      dia.splice(Number(rm.getAttribute("data-rm")), 1);
+      buildDia();
+      update();
+      return;
+    }
+    var t = e.target.closest("button[data-t]");
+    if (t) {
+      dia[Number(t.getAttribute("data-i"))].type = t.getAttribute("data-t");
+      buildDia();
+      update();
+    }
+  });
+  $("addCvd").addEventListener("click", function () { addLine("cvd"); });
+  $("addMoi").addEventListener("click", function () { addLine("moi"); });
+
+  FIELD_IDS.forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      if (AUTO_IDS.indexOf(id) !== -1) { auto[id] = false; }
+      if (id === "fxRate" || id === "pPremium") applyLive();
+      else renderAutoTags();
+      if (id === "cvdRate" || id === "moiRate") diaPlaceholders();
+      update();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".atag"), function (b) {
+    b.addEventListener("click", function () {
+      var id = b.getAttribute("data-auto");
+      auto[id] = !auto[id];
+      if (auto[id]) applyLive(); else renderAutoTags();
+      update();
+    });
+  });
+  $("liveRefresh").addEventListener("click", refreshLive);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && Date.now() - lastTry > 2 * 60 * 1000) refreshLive();
+  });
+
+  var resetTimer = null;
+  $("resetAll").addEventListener("click", function () {
+    var b = $("resetAll");
+    if (!resetTimer) {
+      b.textContent = "ફરી દબાવો, બધું ડિફોલ્ટ થશે";
+      resetTimer = setTimeout(function () { b.textContent = "સાચવેલું બધું ડિફોલ્ટ કરો"; resetTimer = null; }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer); resetTimer = null;
+    b.textContent = "સાચવેલું બધું ડિફોલ્ટ કરો";
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    defaultsState();
+    FIELD_IDS.forEach(function (id) { $(id).value = DEFAULTS[id]; });
+    buildKarat(); buildPurity(); buildDia();
+    applyLive();
+    update();
+    refreshLive();
+  });
+
+  /* ---------- start ---------- */
+  loadState();
+  buildKarat();
+  buildPurity();
+  buildDia();
+  applyLive();
+  update();
+  renderTests();
+  if (live.at) setStatus("load", "સાચવેલો રેટ · " + timeText(live.at) + " નો");
+  refreshLive();
+  setInterval(refreshLive, REFRESH_MS);
+})();
+</script>
+
+</body>
+</html>
