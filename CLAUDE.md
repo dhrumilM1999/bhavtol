@@ -9,15 +9,15 @@ A single-file web app (`index.html`, no build step, no dependencies except Googl
 1. What does one piece cost me (cost price, in USD large with INR small beneath)?
 2. What listed price do I put on the marketplace (selling price, in USD with INR beneath) so I still earn my profit margin after platform fee, discount and a seller-funded coupon?
 
-All user-facing text is in **English** (the owner asked for this on 28 Nov 2026; it was Gujarati before). All prices are shown in USD large with INR small beneath (rate inputs stay in INR). Numbers use Latin digits (Indian grouping for rupees, US grouping for dollars). `og-image.png` may still contain Gujarati text and must be regenerated in English.
+All user-facing text is in **English** (the owner asked for this on 28 Nov 2026; it was Gujarati before). All prices are shown in USD large with INR small beneath (rate inputs stay in INR). Numbers use Latin digits (Indian grouping for rupees, US grouping for dollars). The share image is `og-image-v2.png` (English, graphite).
 
 ## Files
 
 - `index.html`: the whole app (CSS, HTML, two `<script>` blocks) plus all SEO tags.
-- `404.html`: Gujarati not-found page (`noindex`), served automatically by Netlify.
+- `404.html`: English not-found page (`noindex`), served automatically by Netlify.
 - `_headers`: Netlify security headers (including the Content Security Policy) and cache rules.
 - `robots.txt`, `sitemap.xml`, `site.webmanifest`: crawler and PWA metadata.
-- `favicon.svg`, `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`: icons. `og-image.png`: 1200x630 share image.
+- `favicon.svg`, `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`: icons (graphite square, white gem). `og-image-v2.png`: 1200x630 share image. Images are cached for a week, so a changed image gets a new file name (that is why it is `-v2`).
 - `README.md`, `CLAUDE.md`: docs.
 
 Deployment: Netlify, connected to this GitHub repo, publish directory `.`, no build command. Every push to `main` deploys. Live URL: `https://bhavtol.netlify.app/`.
@@ -41,24 +41,24 @@ Keep the split: calculation logic stays in the engine, the UI script only format
 
 ### Layout
 
-One-screen design (fits 1280x800 without scrolling; the SEO "how it works" text sits below the fold). Header card with the three live rates (`#rates`: USD/INR, gold, silver, each with auto/manual), theme swatches, "⚙ Settings" and "? Guide". Then `.work`: "This piece" (weight, shipping, karat, stones, collapsed cost override, "New piece" button that clears only per-piece inputs), and the results (see below). Set-once values (labour, Indian premium, purity, stone rates, selling parameters, reset, formula test) live in the slide-in `#drawer` ("Settings"), opened by `#settingsBtn`, closed by Esc, the scrim or Close. The tour opens it through a `gc-drawer` document event for steps with `drawer: true`. On a phone a fixed bottom bar (`#bar`) keeps price and profit visible.
+One-screen design (fits 1280x800 without scrolling; the SEO "how it works" text sits below the fold). Header card with the three live rates (`#rates`: USD/INR, gold, silver, each with auto/manual), "⚙ Settings" and "? Guide". Then `.work`: "This piece" (weight, shipping, karat, stones, collapsed cost override, "New piece" button that clears only per-piece inputs), and the results (see below). Set-once values (labour, Indian premium, purity, stone rates, selling parameters, reset, formula test) live in the slide-in `#drawer` ("Settings"), opened by `#settingsBtn`, closed by Esc, the scrim or Close. The tour opens it through a `gc-drawer` document event for steps with `drawer: true`. On a phone a fixed bottom bar (`#bar`) keeps price and profit visible.
 
 Visual style: flat and minimal (1px hairlines, small radii, Inter font, no floating soft cards, no numbered circles or heavy pills). `.work` is one bordered panel: left column "This piece" (the inputs, filled first), right column `.results` = the three answers strip (`.kpis`: making cost, editable selling price, profit) on top and `.bk` below it with the cost breakdown + margin check (`#checkBox`) and the selling breakdown, all divided by hairlines. On a phone the order is piece, answers, breakdowns.
 
-Themes: four light themes, no green (`ruby` default, `mono` graphite, `saffron`, `lilac`), tokens under `:root[data-theme=...]`, chosen with the swatches in the header, saved in `gc-theme`, applied by a tiny inline script in `<head>` to avoid a flash. Dark mode was dropped. The owner will pick one theme; then remove the switcher and regenerate favicon, OG image and manifest colours (still emerald).
+Theme: one final light theme, **graphite** (black accent `#26262B` on warm grey `#F4F4F2`), chosen by the owner on 28 Nov 2026. Tokens live on `:root` only; there is no theme switcher and no dark mode. Favicon, app icons, manifest, `theme-color`, 404 page and the share image all use these colours.
 
 ## Calculation rules
 
-Cost price (INR):
+Cost price (INR). The metal is 10K, 14K, 18K gold or Silver 925 (key `s925`):
 
 ```
-gold    = weight x purity% x 24K rate per gram
-labour  = weight x labour rate per gram
+metal   = weight x purity% x metal rate per gram   // 24K gold rate, or the silver rate for Silver 925
+labour  = weight x labour rate per gram            // gold labour (800) or silver labour (`labourSilver`, 150, a placeholder)
 stones  = sum(carats x rate per carat)    // CVD and moissanite, per-stone rate overrides the default
 cost    = gold + labour + stones + shipping
 ```
 
-Purity defaults: 10K 42%, 14K 59%, 18K 76% (editable). There is no 22K and no wax calculation any more; both were removed on purpose.
+Purity defaults: 10K 42%, 14K 59%, 18K 76%, Silver 92.5% (editable). The silver rate uses the same Indian premium % as gold, which may not match silver duty exactly. There is no 22K and no wax calculation any more; both were removed on purpose.
 
 Selling price (USD): the engine's `calculateSellingPrice`, with `cost_usd = cost_inr / usd_inr`:
 
@@ -106,13 +106,13 @@ The page is meant to be found in Google, so it is indexable (`robots: index, fol
 - `index.html`: `canonical`, `og:url`, `og:image`, `twitter:image`, and `url` and `image` inside the JSON-LD.
 - `robots.txt`: the `Sitemap:` line.
 - `sitemap.xml`: `<loc>` (and refresh `<lastmod>` when content changes).
-- `og-image.png`: the URL text drawn at the bottom right of the image (regenerate it).
+- `og-image-v2.png`: the URL text drawn at the bottom right of the image (regenerate it).
 
 **Content Security Policy** (in `_headers`) allows only: own files, inline scripts and styles, Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`) and the three rate APIs (`open.er-api.com`, `api.frankfurter.dev`, `api.gold-api.com`). Any new external host (a new API, font or analytics script) must be added to the policy or the browser will silently block it.
 
 Other headers set: `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security`. Images and icons are cached for a week, so rename a file when its content changes.
 
-Share previews are cached by WhatsApp, Facebook and others. After changing `og-image.png` or the title, refresh them with the Facebook Sharing Debugger.
+Share previews are cached by WhatsApp, Facebook and others. After changing the share image or the title, refresh them with the Facebook Sharing Debugger.
 
 ## Testing
 
@@ -143,7 +143,7 @@ The owner wants to grow as a developer, not just receive code:
 
 ## Known gaps
 
-- Silver rate is fetched and shown but not used in any calculation (no silver jewellery costing yet).
+- Silver labour default (Rs 150/g) is a placeholder, not a market figure.
 - Stone defaults (CVD Rs 14,000 per carat, moissanite Rs 1,800 per carat) are rough wholesale listing estimates for fancy shapes; smaller or round stones are cheaper.
 - The two USD/INR sources can differ by a rupee or two; the field is editable.
 - Settings are not shared across devices. Sharing would need a small backend or database.
